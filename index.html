@@ -3,709 +3,519 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#061019" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <title>FishingRPG - Your Fishing Adventure</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg: #061019;
+            --panel: rgba(13, 30, 43, 0.86);
+            --border: rgba(150, 200, 230, 0.14);
+            --border-strong: rgba(150, 200, 230, 0.28);
+            --text: #e7eef2;
+            --muted: #8fa5b2;
+            --accent: #5cc8dc;
+            --gold: #f2c14e;
+            --parchment: #f3e9d2;
+            --danger: #ec6a5e;
+            --ok: #5ccf8f;
+            --radius: 14px;
+            --display: 'Cinzel', Georgia, 'Times New Roman', serif;
+            --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         }
 
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
+            font-family: var(--ui);
+            color: var(--text);
+            background:
+                radial-gradient(1200px 600px at 15% -10%, #12324a 0%, transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, #0f2a2e 0%, transparent 55%),
+                var(--bg);
+            -webkit-font-smoothing: antialiased;
         }
+        button { font-family: inherit; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(150, 200, 230, 0.2); border-radius: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-        }
+        .app { display: flex; flex-direction: column; height: 100vh; }
 
-        .header {
-            background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
-            color: white;
-            padding: 20px;
-            text-align: center;
+        /* ---------- Top bar ---------- */
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+            padding: 12px 20px;
+            background: linear-gradient(180deg, rgba(6, 16, 25, 0.96), rgba(6, 16, 25, 0.78));
+            border-bottom: 1px solid var(--border);
         }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-mark {
+            width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 22px;
+            background: linear-gradient(145deg, #1d5d78, #0d2d40);
+            border: 1px solid var(--border-strong);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .brand h1 { font-family: var(--display); font-size: 1.35em; letter-spacing: 0.06em; color: var(--parchment); }
+        .brand-sub { font-size: 0.7em; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; }
 
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
+        .hud { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .hud-meter { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+        .level-ring {
+            width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+            font-weight: 800; font-size: 1.05em;
+            background: radial-gradient(circle at 30% 30%, #2b7d99, #0f3347);
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 14px rgba(92, 200, 220, 0.35);
         }
+        .energy-ring { border-color: #7fd88f; background: radial-gradient(circle at 30% 30%, #2f8a55, #103a24); box-shadow: 0 0 14px rgba(127, 216, 143, 0.3); font-size: 1.1em; }
+        .hud-bars { flex: 1; min-width: 140px; }
+        .hud-row {
+            display: flex; justify-content: space-between; margin-bottom: 4px;
+            font-size: 0.7em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+        }
+        .hud-row span:last-child { color: var(--text); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+        .bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 99px; font-size: 0; color: transparent; transition: width 0.4s ease; }
+        .bar-fill.xp { background: linear-gradient(90deg, #3aa6c4, #8ae6f3); }
+        .bar-fill.energy { background: linear-gradient(90deg, #4cbf7c, #c3f27f); }
+        .hud-chip {
+            display: flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 99px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border);
+            font-weight: 700; font-size: 0.9em; font-variant-numeric: tabular-nums;
+        }
+        .hud-chip.gold { color: var(--gold); }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+        .level-up { animation: pulse 0.5s ease-in-out; }
 
-        .game-layout {
-            display: grid;
-            grid-template-columns: 250px 1fr 300px;
-            gap: 20px;
-            padding: 20px;
+        /* ---------- Layout ---------- */
+        .layout {
+            flex: 1; min-height: 0;
+            display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px; padding: 16px;
         }
-
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+        .stage-col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+        .stage { flex: 1; min-height: 0; display: flex; }
 
         .panel {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 15px;
-            border: 2px solid #e9ecef;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+        .panel h3, .tab-head h3, .tab-content > h3 {
+            font-family: var(--display); font-size: 0.92em; letter-spacing: 0.14em; text-transform: uppercase;
+            color: var(--parchment); margin-bottom: 10px;
         }
 
-        .panel h3 {
-            color: #2193b0;
-            margin-bottom: 10px;
-            font-size: 1.1em;
-            border-bottom: 2px solid #2193b0;
-            padding-bottom: 5px;
-        }
-
-        .stat-item {
-            display: flex;
-            justify-content: space-between;
-            margin: 8px 0;
-            font-size: 0.9em;
-        }
-
-        .stat-label {
-            color: #666;
-        }
-
-        .stat-value {
-            font-weight: bold;
-            color: #2193b0;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 20px;
-            background: #e9ecef;
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 5px 0;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #2193b0, #6dd5ed);
-            transition: width 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 0.8em;
-            font-weight: bold;
-        }
-
-        .main-area {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
+        /* ---------- Fishing scene ---------- */
         .fishing-zone {
-            background: linear-gradient(180deg, #87ceeb 0%, #4682b4 100%);
-            border-radius: 10px;
-            padding: 30px;
-            text-align: center;
-            min-height: 300px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-            transition: background 0.5s ease;
+            position: relative; flex: 1; min-height: 430px;
+            border-radius: var(--radius); overflow: hidden;
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+            background: #0b1c29;
         }
-
-        .water-animation {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 50%;
-            background: rgba(135, 206, 235, 0.3);
-            animation: wave 3s ease-in-out infinite;
-            pointer-events: none;
-            z-index: 0;
+        #sceneCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .scene-chips { position: absolute; top: 14px; left: 14px; z-index: 3; display: flex; gap: 8px; flex-wrap: wrap; }
+        .chip {
+            padding: 6px 12px; border-radius: 99px; font-size: 0.84em; font-weight: 600;
+            background: rgba(5, 14, 22, 0.55); border: 1px solid rgba(255, 255, 255, 0.13);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
         }
-
-        @keyframes wave {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-10px);
-            }
+        .scene-controls {
+            position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 3;
+            width: min(440px, calc(100% - 32px));
+            display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
         }
-
-        .fish-icon {
-            font-size: 4em;
-            margin: 20px 0;
-            animation: float 2s ease-in-out infinite;
-            position: relative;
-            z-index: 5;
+        .fishing-status {
+            font-family: var(--display); font-size: 1.05em; letter-spacing: 0.05em; color: #fff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
         }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-15px);
-            }
-        }
-
         .fish-button {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.2em;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            font-weight: bold;
-            margin-top: 20px;
-            position: relative;
-            z-index: 10;
+            appearance: none; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 99px;
+            padding: 14px 34px; font-size: 1.05em; font-weight: 700; letter-spacing: 0.03em; color: #fff; cursor: pointer;
+            background: linear-gradient(180deg, #e0874a, #b8522a);
+            box-shadow: 0 8px 24px rgba(184, 82, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: transform 0.15s, filter 0.15s;
         }
-
-        .fish-button:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
-        }
-
+        .fish-button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+        .fish-button:active:not(:disabled) { transform: translateY(0); }
         .fish-button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            opacity: 0.6;
+            background: linear-gradient(180deg, #56606a, #3b444c); box-shadow: none; cursor: not-allowed; opacity: 0.85;
         }
-
-        .catch-message {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 5px;
-            font-weight: bold;
-            min-height: 30px;
+        .fish-button.reel {
+            margin: 0 auto;
+            background: linear-gradient(180deg, #3fc48a, #1f8a5a);
+            box-shadow: 0 8px 24px rgba(31, 138, 90, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
-
-        .catch-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .catch-fail {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+        .scene-controls:has(.timing-game.active) .fishing-status { display: none; }
+        .key-hint { font-size: 0.75em; color: rgba(255, 255, 255, 0.78); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
+        kbd {
+            padding: 1px 6px; border-radius: 4px; font-family: inherit; font-size: 0.95em;
+            border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.35);
         }
 
         .timing-game {
-            display: none;
-            width: 100%;
-            max-width: 400px;
-            margin: 20px auto;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
+            display: none; width: 100%; padding: 14px 16px; border-radius: 14px;
+            background: rgba(5, 14, 22, 0.72); border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
         }
-
-        .timing-game.active {
-            display: block;
-        }
-
+        .timing-game.active { display: block; }
+        .timing-instructions { font-size: 0.88em; color: #dfe9ee; margin-bottom: 8px; }
         .timing-bar-container {
-            width: 100%;
-            height: 40px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 20px;
-            position: relative;
-            overflow: hidden;
-            margin: 15px 0;
+            position: relative; height: 22px; margin-bottom: 12px; border-radius: 99px; overflow: hidden;
+            background: linear-gradient(90deg, rgba(236, 106, 94, 0.3), rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0.06) 70%, rgba(236, 106, 94, 0.3));
+            border: 1px solid rgba(255, 255, 255, 0.15);
         }
-
-        .timing-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
-            width: 4px;
-            position: absolute;
-            left: 0;
-            transition: left 0.05s linear;
-            border-radius: 2px;
-        }
-
         .timing-zone {
-            position: absolute;
-            height: 100%;
-            background: rgba(46, 213, 115, 0.4);
-            border: 2px solid #2ed573;
-            border-radius: 20px;
+            position: absolute; top: 0; height: 100%;
+            background: linear-gradient(180deg, rgba(92, 207, 143, 0.6), rgba(92, 207, 143, 0.3));
+            border-left: 2px solid var(--ok); border-right: 2px solid var(--ok);
         }
-
-        .timing-instructions {
-            color: white;
-            text-align: center;
-            font-size: 1.1em;
-            margin: 10px 0;
-            font-weight: bold;
+        .timing-bar {
+            position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px;
+            background: #fff; border-radius: 2px; box-shadow: 0 0 10px #fff;
         }
-
         .bite-indicator {
-            color: #ff6b6b;
-            font-size: 1.5em;
-            text-align: center;
-            margin: 10px 0;
+            font-family: var(--display); font-size: 1.6em; font-weight: 700; color: #ffd166; margin-bottom: 4px;
+            text-shadow: 0 0 18px rgba(255, 209, 102, 0.8);
             animation: pulse 0.5s infinite;
         }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-            50% {
-                opacity: 0.7;
-                transform: scale(1.1);
-            }
+        #catchMessage {
+            position: absolute; top: 62px; left: 50%; transform: translateX(-50%); z-index: 4;
+            width: max-content; max-width: calc(100% - 32px); text-align: center;
         }
-
-        .inventory {
-            max-height: 500px;
-            overflow-y: auto;
+        .catch-message {
+            padding: 10px 18px; border-radius: 12px; font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            animation: drop 0.35s ease;
         }
+        .catch-message:empty { display: none; }
+        @keyframes drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+        .catch-success { background: rgba(20, 70, 48, 0.88); color: #d9ffe9; border: 1px solid rgba(92, 207, 143, 0.55); }
+        .catch-fail { background: rgba(80, 24, 22, 0.88); color: #ffe1dd; border: 1px solid rgba(236, 106, 94, 0.55); }
+        .quality-normal { color: #e7eef2; }
+        .quality-silver { color: #b9d7ff; }
+        .quality-gold { color: var(--gold); }
 
-        .inventory-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px;
-            margin: 5px 0;
-            background: white;
-            border-radius: 5px;
-            border: 1px solid #dee2e6;
+        .fish-icon {
+            position: absolute; left: 50%; top: 40%; z-index: 3; pointer-events: none;
+            font-size: 64px; opacity: 0; transform: translate(-50%, -50%) scale(0.6);
+            transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
         }
+        .fish-icon.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
-        .inventory-item-name {
-            font-weight: bold;
-            color: #333;
+        .toast {
+            position: fixed; right: 20px; bottom: 20px; max-width: 340px; z-index: 1000; display: none;
+            padding: 12px 16px; border-radius: 12px; font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
+        .toast.show { display: block; animation: drop 0.3s ease; }
 
-        .inventory-item-count {
-            background: #2193b0;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.85em;
-        }
-
+        /* ---------- Under the scene ---------- */
+        .under-stage { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; height: 210px; }
+        .under-stage .panel { overflow: auto; min-height: 0; }
         .equipment-item {
-            padding: 10px;
-            margin: 5px 0;
-            background: white;
-            border-radius: 5px;
-            border: 2px solid #dee2e6;
-            cursor: pointer;
+            padding: 10px 12px; margin-bottom: 8px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+        }
+        .equipment-item.equipped {
+            border-color: rgba(242, 193, 78, 0.35);
+            background: linear-gradient(180deg, rgba(242, 193, 78, 0.08), rgba(255, 255, 255, 0.02));
+        }
+        .equipment-name { font-weight: 700; color: var(--parchment); }
+        .equipment-stats { font-size: 0.8em; color: var(--muted); margin-top: 3px; }
+        .inventory { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+        .inventory > p { grid-column: 1 / -1; color: var(--muted) !important; }
+        .inventory-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 8px 10px;
+            border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+        }
+        .inventory-item-name { font-weight: 600; font-size: 0.9em; }
+        .inventory-item-count {
+            min-width: 26px; text-align: center; padding: 2px 8px; border-radius: 99px;
+            background: rgba(92, 200, 220, 0.18); color: var(--accent); font-weight: 700; font-size: 0.8em;
+        }
+
+        /* ---------- Side panel ---------- */
+        .side { display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+        .tabs { display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 1px solid var(--border); background: rgba(0, 0, 0, 0.18); }
+        .tab-button {
+            appearance: none; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer;
+            color: var(--muted); padding: 12px 2px 10px;
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 0.66em; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+            transition: color 0.2s, background 0.2s;
+        }
+        .tab-button .ti { font-size: 1.6em; filter: grayscale(0.7); transition: filter 0.2s; }
+        .tab-button:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+        .tab-button.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(92, 200, 220, 0.07); }
+        .tab-button.active .ti { filter: none; }
+        .tab-content { display: none; flex: 1; min-height: 0; overflow: auto; padding: 16px; }
+        .tab-content.active { display: block; }
+        .tab-content.chat-tab.active { display: flex; flex-direction: column; }
+        .tab-intro { font-size: 0.84em; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+        .empty, .tab-content p[style*="#999"], .tab-content p[style*="#666"] { color: var(--muted) !important; }
+
+        /* shop / sell rows (generated by the game script) */
+        #shopContent h4 {
+            color: var(--gold) !important; font-family: var(--display); font-size: 0.85em;
+            letter-spacing: 0.12em; text-transform: uppercase;
+        }
+        .shop-item {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 12px; margin-bottom: 8px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
             transition: border-color 0.2s;
         }
-
-        .equipment-item:hover {
-            border-color: #2193b0;
+        .shop-item:hover { border-color: var(--border-strong); }
+        .shop-item[style*="d4edda"] {
+            background: rgba(92, 207, 143, 0.1) !important; border-color: rgba(92, 207, 143, 0.55) !important;
         }
-
-        .equipment-item.equipped {
-            border-color: #28a745;
-            background: #d4edda;
+        .shop-item > div:last-child { flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+        .shop-item-name { font-weight: 700; margin-bottom: 3px; }
+        .shop-item-desc { font-size: 0.8em; color: var(--muted); }
+        .shop-item-price { font-weight: 700; color: var(--gold); margin-right: 6px; white-space: nowrap; font-size: 0.88em; }
+        .buy-button, .sell-button {
+            padding: 7px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.82em; color: #fff;
+            transition: filter 0.15s, transform 0.15s;
         }
-
-        .equipment-name {
-            font-weight: bold;
-            color: #333;
-        }
-
-        .equipment-stats {
-            font-size: 0.85em;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        .level-up {
-            animation: pulse 0.5s ease-in-out;
-        }
-
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #e9ecef;
-            flex-wrap: wrap;
-        }
-
-        .tab-button {
-            padding: 10px 20px;
-            background: none;
-            border: none;
-            border-bottom: 3px solid transparent;
-            cursor: pointer;
-            font-size: 1em;
-            font-weight: bold;
-            color: #666;
-            transition: all 0.3s;
-        }
-
-        .tab-button.active {
-            color: #2193b0;
-            border-bottom-color: #2193b0;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        .shop-item {
-            padding: 15px;
-            margin: 10px 0;
-            background: white;
-            border-radius: 5px;
-            border: 2px solid #dee2e6;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .shop-item-info {
-            flex: 1;
-        }
-
-        .shop-item-name {
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 5px;
-        }
-
-        .shop-item-desc {
-            font-size: 0.85em;
-            color: #666;
-        }
-
-        .shop-item-price {
-            font-weight: bold;
-            color: #f5576c;
-            margin-right: 10px;
-        }
-
-        .buy-button {
-            padding: 8px 15px;
-            background: #28a745;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background 0.2s;
-        }
-
-        .buy-button:hover:not(:disabled) {
-            background: #218838;
-        }
-
-        .buy-button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        .sell-button {
-            padding: 5px 10px;
-            background: #f5576c;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.85em;
-            margin-left: 5px;
-        }
-
-        .sell-button:hover {
-            background: #e63946;
-        }
+        .buy-button { background: linear-gradient(180deg, #3fb6cf, #1f8aa3); }
+        .sell-button { background: linear-gradient(180deg, #e88a4e, #c05a2c); }
+        .buy-button:hover:not(:disabled), .sell-button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .buy-button:disabled { background: rgba(255, 255, 255, 0.1); color: var(--muted); cursor: not-allowed; }
 
         .location-card {
-            padding: 12px;
-            margin: 8px 0;
-            background: #ffffff;
-            border-radius: 8px;
-            border: 2px solid #dee2e6;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 12px; margin-bottom: 8px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
         }
-
-        .location-card.current {
-            border-color: #28a745;
-            background: #d4edda;
-        }
-
-        .location-info {
-            max-width: 70%;
-        }
-
-        .location-name {
-            font-weight: bold;
-            margin-bottom: 4px;
-        }
-
-        .location-meta {
-            font-size: 0.8em;
-            color: #666;
-        }
+        .location-card.current { border-color: rgba(92, 207, 143, 0.55); background: rgba(92, 207, 143, 0.1); }
+        .location-info { max-width: 72%; }
+        .location-name { font-weight: 700; margin-bottom: 4px; color: var(--parchment); }
+        .location-meta { font-size: 0.78em; color: var(--muted); line-height: 1.4; }
 
         .enc-item {
-            padding: 10px;
-            margin: 6px 0;
-            border-radius: 8px;
-            background: #ffffff;
-            border: 1px solid #e0e0e0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 10px 12px; margin-bottom: 8px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
+        }
+        .enc-main { display: flex; flex-direction: column; gap: 2px; }
+        .enc-main span[style*="#777"] { color: var(--muted) !important; }
+        .enc-name { font-weight: 700; }
+        .enc-stats { font-size: 0.76em; color: var(--muted); text-align: right; line-height: 1.45; }
+        .enc-rare-common { color: #a7b4bd; }
+        .enc-rare-uncommon { color: #6fcf86; }
+        .enc-rare-rare { color: #58a8ff; }
+        .enc-rare-epic { color: #b884ff; }
+        .enc-rare-legendary { color: #ffcf40; }
+
+        /* leaderboard table (generated by the game script) */
+        #leaderboardContent table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        #leaderboardContent tr { background: transparent !important; }
+        #leaderboardContent tr[style*="e9ecef"] { background: rgba(255, 255, 255, 0.05) !important; }
+        #leaderboardContent tr[style*="f8f9fa"] { background: rgba(255, 255, 255, 0.025) !important; }
+        #leaderboardContent tr[style*="fff3cd"] { background: rgba(242, 193, 78, 0.16) !important; }
+        #leaderboardContent th { color: var(--muted); font-size: 0.72em; letter-spacing: 0.06em; text-transform: uppercase; }
+        #leaderboardContent td { border-bottom: 1px solid var(--border); padding: 7px 4px !important; }
+        #leaderboardContent tr:nth-child(2) td:first-child { color: #ffcf40; font-weight: 800; }
+        #leaderboardContent tr:nth-child(3) td:first-child { color: #cfd8e0; font-weight: 800; }
+        #leaderboardContent tr:nth-child(4) td:first-child { color: #d59a62; font-weight: 800; }
+
+        /* chat */
+        .tab-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .tab-head h3 { margin-bottom: 0; }
+        .chat-name { font-size: 0.8em; color: var(--muted); }
+        .link-btn { background: none; border: none; color: var(--accent); cursor: pointer; font-weight: 700; margin-left: 4px; }
+        .chat-messages {
+            flex: 1; min-height: 220px; overflow-y: auto; margin-bottom: 10px; padding: 10px 12px;
+            border-radius: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border);
+            font-size: 0.9em; line-height: 1.4;
+        }
+        .chat-messages strong[style*="2193b0"] { color: var(--accent) !important; }
+        .chat-messages strong[style*="28a745"] { color: var(--ok) !important; }
+        .chat-messages span[style*="#666"] { color: var(--muted) !important; }
+        .chat-input-row { display: flex; gap: 8px; }
+        #chatInput {
+            flex: 1; padding: 11px 14px; border-radius: 10px; font: inherit; color: var(--text); outline: none;
+            border: 1px solid var(--border-strong); background: rgba(0, 0, 0, 0.3);
+        }
+        #chatInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(92, 200, 220, 0.15); }
+        .send-btn {
+            padding: 0 18px; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; color: #fff;
+            background: linear-gradient(180deg, #3fb6cf, #1f8aa3);
         }
 
-        .enc-main {
-            display: flex;
-            flex-direction: column;
+        @media (max-width: 1050px) {
+            .app { height: auto; min-height: 100vh; }
+            .layout { grid-template-columns: 1fr; }
+            .fishing-zone { min-height: 62vh; }
+            .side { min-height: 560px; }
+            .under-stage { height: auto; grid-template-columns: 1fr; }
+            .under-stage .panel { max-height: 240px; }
         }
-
-        .enc-name {
-            font-weight: bold;
-            margin-bottom: 3px;
+        @media (max-width: 640px) {
+            .topbar { padding: 10px 12px; }
+            .hud { width: 100%; }
+            .hud-meter { min-width: 0; flex: 1 1 150px; }
+            .hud-bars { min-width: 0; }
+            .brand-sub { display: none; }
+            .layout { padding: 10px; gap: 10px; }
+            .tab-button .tl { display: none; }
         }
-
-        .enc-rare-common {
-            color: #6c757d;
-        }
-
-        .enc-rare-uncommon {
-            color: #28a745;
-        }
-
-        .enc-rare-rare {
-            color: #007bff;
-        }
-
-        .enc-rare-epic {
-            color: #6f42c1;
-        }
-
-        .enc-rare-legendary {
-            color: #d39e00;
-        }
-
-        .quality-normal {
-            color: #444;
-        }
-
-        .quality-silver {
-            color: #0d6efd;
-        }
-
-        .quality-gold {
-            color: #d39e00;
-        }
-
-        .enc-stats {
-            font-size: 0.8em;
-            color: #555;
-            text-align: right;
-        }
-
-        @media (max-width: 968px) {
-            .game-layout {
-                grid-template-columns: 1fr;
-            }
+        @media (prefers-reduced-motion: reduce) {
+            .bite-indicator, .level-up { animation: none; }
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="header">
-        <h1>🎣 FishingRPG</h1>
-        <p>Cast your line and catch the big one!</p>
-    </div>
-
-    <div class="game-layout">
-        <!-- Left Sidebar -->
-        <div class="sidebar">
-            <div class="panel">
-                <h3>Player Stats</h3>
-                <div class="stat-item">
-                    <span class="stat-label">Level</span>
-                    <span class="stat-value" id="playerLevel">1</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Experience</span>
-                    <span class="stat-value" id="playerXP">0 / 100</span>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="xpBar" style="width: 0%">0%</div>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Energy</span>
-                    <span class="stat-value" id="playerEnergy">100 / 100</span>
-                </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="energyBar" style="width: 100%">100%</div>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Gold</span>
-                    <span class="stat-value" id="playerGold">50</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Total Fish</span>
-                    <span class="stat-value" id="totalFish">0</span>
-                </div>
-                <hr style="margin:10px 0; border:none; border-top:1px solid #ddd;">
-                <div class="stat-item">
-                    <span class="stat-label">Location</span>
-                    <span class="stat-value" id="currentLocationLabel">Sunny Lake</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Time</span>
-                    <span class="stat-value" id="timeOfDayLabel">Day</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Weather</span>
-                    <span class="stat-value" id="weatherLabel">Clear</span>
-                </div>
-            </div>
-
-            <div class="panel">
-                <h3>Equipment</h3>
-                <div id="equipmentList"></div>
+<div class="app">
+    <!-- Top bar / HUD -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">⚓</div>
+            <div>
+                <h1>FishingRPG</h1>
+                <span class="brand-sub">Online Angler's World</span>
             </div>
         </div>
-
-        <!-- Middle: Tabs + content -->
-        <div class="main-area">
-            <div class="panel">
-                <div class="tabs">
-                    <button class="tab-button active" onclick="switchTab('fishing', this)">🎣 Fishing</button>
-                    <button class="tab-button" onclick="switchTab('shop', this)">🛒 Shop</button>
-                    <button class="tab-button" onclick="switchTab('sell', this)">💰 Sell Fish</button>
-                    <button class="tab-button" onclick="switchTab('locations', this)">🗺️ Locations</button>
-                    <button class="tab-button" onclick="switchTab('encyclopedia', this)">📖 Encyclopedia</button>
-                    <button class="tab-button" onclick="switchTab('leaderboard', this)">🏆 Leaderboard</button>
-                    <button class="tab-button" onclick="switchTab('chat', this)">💬 Chat</button>
+        <div class="hud">
+            <div class="hud-meter" title="Level and experience">
+                <div class="level-ring"><span id="playerLevel">1</span></div>
+                <div class="hud-bars">
+                    <div class="hud-row"><span>Experience</span><span id="playerXP">0 / 100</span></div>
+                    <div class="bar"><div class="bar-fill xp" id="xpBar" style="width: 0%">0%</div></div>
                 </div>
+            </div>
+            <div class="hud-meter" title="Energy refills over time, even while you're away">
+                <div class="level-ring energy-ring">⚡</div>
+                <div class="hud-bars">
+                    <div class="hud-row"><span>Energy</span><span id="playerEnergy">100 / 100</span></div>
+                    <div class="bar"><div class="bar-fill energy" id="energyBar" style="width: 100%">100%</div></div>
+                </div>
+            </div>
+            <div class="hud-chip gold" title="Gold">🪙 <span id="playerGold">50</span></div>
+            <div class="hud-chip" title="Total fish caught">🐟 <span id="totalFish">0</span></div>
+            <div class="hud-chip" title="Players online right now"><span class="dot"></span><span id="onlineCount">Connecting...</span></div>
+        </div>
+    </header>
 
-                <!-- Fishing Tab -->
-                <div id="fishingTab" class="tab-content active">
-                    <h3>Fishing Zone</h3>
-                    <div class="fishing-zone" id="fishingZone">
-                        <div class="water-animation"></div>
-                        <div class="fish-icon" id="fishIcon">🐟</div>
-                        <p style="color:white;font-size:1.1em;margin:10px 0;" id="fishingStatus">Ready to fish!</p>
+    <main class="layout">
+        <!-- Fishing scene -->
+        <section class="stage-col">
+            <div class="stage active" id="fishingTab">
+                <div class="fishing-zone" id="fishingZone">
+                    <canvas id="sceneCanvas" aria-label="Fishing scene"></canvas>
+
+                    <div class="scene-chips">
+                        <span class="chip">📍 <span id="currentLocationLabel">Sunny Lake</span></span>
+                        <span class="chip"><span id="timeIcon">☀️</span> <span id="timeOfDayLabel">Day</span></span>
+                        <span class="chip"><span id="weatherIcon">✨</span> <span id="weatherLabel">Clear</span></span>
+                    </div>
+
+                    <div id="catchMessage"></div>
+                    <div class="fish-icon" id="fishIcon">🐟</div>
+
+                    <div class="scene-controls">
+                        <p class="fishing-status" id="fishingStatus">Ready to fish!</p>
                         <button class="fish-button" id="fishButton" onclick="goFishing()">🎣 Cast Line (10 Energy)</button>
 
                         <div class="timing-game" id="timingGame">
-                            <div class="bite-indicator" id="biteIndicator" style="display:none;">🎣 BITE!</div>
+                            <div class="bite-indicator" id="biteIndicator" style="display:none;">BITE!</div>
                             <div class="timing-instructions" id="timingInstructions">Waiting for a bite...</div>
                             <div class="timing-bar-container">
                                 <div class="timing-zone" id="timingZone" style="display:none;"></div>
                                 <div class="timing-bar" id="timingBar" style="display:none;"></div>
                             </div>
-                            <button class="fish-button" id="reelButton" onclick="reelIn()" style="display:none;margin-top:15px;">
-                                🎣 REEL IN!
-                            </button>
+                            <button class="fish-button reel" id="reelButton" onclick="reelIn()" style="display:none;">REEL IN!</button>
                         </div>
-
-                        <div id="catchMessage"></div>
+                        <div class="key-hint">Press <kbd>Space</kbd> to cast and reel</div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Shop Tab -->
-                <div id="shopTab" class="tab-content">
-                    <h3>Equipment Shop</h3>
-                    <div id="shopContent"></div>
+            <div class="under-stage">
+                <div class="panel">
+                    <h3>Tackle</h3>
+                    <div id="equipmentList"></div>
                 </div>
-
-                <!-- Sell Tab -->
-                <div id="sellTab" class="tab-content">
-                    <h3>Sell Your Fish</h3>
-                    <div id="sellContent"></div>
-                </div>
-
-                <!-- Locations Tab -->
-                <div id="locationsTab" class="tab-content">
-                    <h3>Fishing Locations</h3>
-                    <p style="font-size:0.9em; color:#666; margin-bottom:10px;">
-                        Different locations change energy cost and the chance of rare fish. Some require higher levels to unlock.
-                    </p>
-                    <div id="locationsContent"></div>
-                </div>
-
-                <!-- Encyclopedia Tab -->
-                <div id="encyclopediaTab" class="tab-content">
-                    <h3>Fish Encyclopedia</h3>
-                    <p style="font-size:0.9em; color:#666; margin-bottom:10px;">
-                        Catch fish to discover their entries. Track largest catches and rarity!
-                    </p>
-                    <div id="encyclopediaContent"></div>
-                </div>
-
-                <!-- Leaderboard Tab -->
-                <div id="leaderboardTab" class="tab-content">
-                    <h3>Global Leaderboard</h3>
-                    <p style="font-size:0.9em; color:#666; margin-bottom:10px;">
-                        Top 100 players worldwide. Compete by level, total fish caught, and biggest catch!
-                    </p>
-                    <div id="leaderboardContent">
-                        <p style="color:#999; text-align:center; padding:15px;">Connecting to leaderboard...</p>
+                <div class="panel">
+                    <h3>Your Catch</h3>
+                    <div class="inventory" id="inventoryList">
+                        <p style="color:#999; text-align:center; padding:20px;">No fish caught yet!</p>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <!-- Chat Tab -->
-                <div id="chatTab" class="tab-content">
+        <!-- Side panel -->
+        <aside class="side panel">
+            <nav class="tabs">
+                <button class="tab-button active" onclick="switchTab('chat', this)"><span class="ti">💬</span><span class="tl">Chat</span></button>
+                <button class="tab-button" onclick="switchTab('leaderboard', this)"><span class="ti">🏆</span><span class="tl">Ranks</span></button>
+                <button class="tab-button" onclick="switchTab('shop', this)"><span class="ti">🛒</span><span class="tl">Shop</span></button>
+                <button class="tab-button" onclick="switchTab('sell', this)"><span class="ti">💰</span><span class="tl">Market</span></button>
+                <button class="tab-button" onclick="switchTab('locations', this)"><span class="ti">🗺️</span><span class="tl">Travel</span></button>
+                <button class="tab-button" onclick="switchTab('encyclopedia', this)"><span class="ti">📖</span><span class="tl">Fishdex</span></button>
+            </nav>
+
+            <div id="chatTab" class="tab-content chat-tab active">
+                <div class="tab-head">
                     <h3>Global Chat</h3>
-                    <div id="chatMessages"
-                         style="height:260px; overflow-y:auto; background:#ffffff; border:1px solid #ccc; border-radius:8px; padding:10px; margin-bottom:10px;">
-                        <p style="color:#999; text-align:center;">No messages yet...</p>
-                    </div>
-                    <div style="display:flex; gap:8px;">
-                        <input id="chatInput" type="text" placeholder="Type a message..."
-                               style="flex:1; padding:10px; border-radius:6px; border:1px solid #ccc;">
-                        <button onclick="sendChatMessage()"
-                                style="padding:10px 20px; background:#2193b0; color:white; border:none; border-radius:6px; cursor:pointer;">
-                            Send
-                        </button>
+                    <div class="chat-name">as <strong id="chatNameLabel">...</strong>
+                        <button class="link-btn" onclick="changeUsername()">Change</button>
                     </div>
                 </div>
+                <div id="chatMessages" class="chat-messages">
+                    <p class="empty" style="text-align:center;">No messages yet...</p>
+                </div>
+                <div class="chat-input-row">
+                    <input id="chatInput" type="text" maxlength="200" placeholder="Say something to the docks...">
+                    <button class="send-btn" onclick="sendChatMessage()">Send</button>
+                </div>
             </div>
-        </div>
 
-        <!-- Right Sidebar - Inventory -->
-        <div class="sidebar">
-            <div class="panel">
-                <h3>Inventory</h3>
-                <div class="inventory" id="inventoryList">
-                    <p style="color:#999; text-align:center; padding:20px;">No fish caught yet!</p>
+            <div id="leaderboardTab" class="tab-content">
+                <h3>Global Leaderboard</h3>
+                <p class="tab-intro">Top 100 anglers worldwide, ranked by level, then fish caught, then biggest catch.</p>
+                <div id="leaderboardContent">
+                    <p class="empty" style="text-align:center; padding:15px;">Connecting to leaderboard...</p>
                 </div>
             </div>
-        </div>
-    </div>
+
+            <div id="shopTab" class="tab-content">
+                <h3>Tackle Shop</h3>
+                <div id="shopContent"></div>
+            </div>
+
+            <div id="sellTab" class="tab-content">
+                <h3>Fish Market</h3>
+                <div id="sellContent"></div>
+            </div>
+
+            <div id="locationsTab" class="tab-content">
+                <h3>Fishing Spots</h3>
+                <p class="tab-intro">Each spot changes energy cost and the odds of rare fish. Some need a higher level.</p>
+                <div id="locationsContent"></div>
+            </div>
+
+            <div id="encyclopediaTab" class="tab-content">
+                <h3>Fishdex</h3>
+                <p class="tab-intro">Catch fish to fill in their entries and track your biggest catches.</p>
+                <div id="encyclopediaContent"></div>
+            </div>
+        </aside>
+    </main>
 </div>
+
+<div id="toast" class="toast"></div>
 
 <!-- MAIN GAME SCRIPT -->
 <script>
@@ -727,9 +537,13 @@
         environment: { timeOfDay: 'Day', weather: 'Clear' },
         currentLocationId: 'lake',
         fishStats: {},
-        casts: 0
+        casts: 0,
+        lastSaved: 0
     };
     window.gameState = gameState;
+    // The online script waits on this so it never reads the save before it is loaded
+    window.gameReady = new Promise(resolve => { window._resolveGameReady = resolve; });
+    const ENERGY_REGEN_MS = 5000;
 
     // -------------------- Locations --------------------
     const locations = [
@@ -770,6 +584,8 @@
             background: 'linear-gradient(180deg, #ff512f 0%, #dd2476 100%)'
         }
     ];
+
+    locations.sort((a, b) => a.unlockLevel - b.unlockLevel);
 
     function getCurrentLocation() {
         return locations.find(l => l.id === gameState.currentLocationId) || locations[0];
@@ -877,7 +693,7 @@
                         <span class="shop-item-price">${rod.price} gold</span>
                         ${
                             owned
-                                ? `<button class="buy-button" onclick="buyRod('${rod.name}')" ${isEquipped ? 'disabled' : ''}>Equip</button>`
+                                ? `<button class="buy-button" onclick="equipRod('${rod.name}')" ${isEquipped ? 'disabled' : ''}>Equip</button>`
                                 : `<button class="buy-button" onclick="buyRod('${rod.name}')" ${!canAfford ? 'disabled' : ''}>Buy</button>`
                         }
                     </div>
@@ -902,7 +718,7 @@
                         <span class="shop-item-price">${bait.price} gold</span>
                         ${
                             owned
-                                ? `<button class="buy-button" onclick="buyBait('${bait.name}')" ${isEquipped ? 'disabled' : ''}>Equip</button>`
+                                ? `<button class="buy-button" onclick="equipBait('${bait.name}')" ${isEquipped ? 'disabled' : ''}>Equip</button>`
                                 : `<button class="buy-button" onclick="buyBait('${bait.name}')" ${!canAfford ? 'disabled' : ''}>Buy</button>`
                         }
                     </div>
@@ -916,6 +732,14 @@
     function buyRod(rodName) {
         const rod = equipmentDatabase.rods.find(r => r.name === rodName);
         if (!rod) return;
+        if (rod.owned || gameState.ownedEquipment?.rods?.includes(rodName)) {
+            equipRod(rodName);
+            return;
+        }
+        if (gameState.gold < rod.price) {
+            showMessage('Not enough gold!', 'fail');
+            return;
+        }
         if (gameState.gold >= rod.price) {
             gameState.gold -= rod.price;
             if (!gameState.ownedEquipment) gameState.ownedEquipment = { rods: [], baits: [] };
@@ -950,6 +774,14 @@
     function buyBait(baitName) {
         const bait = equipmentDatabase.baits.find(b => b.name === baitName);
         if (!bait) return;
+        if (bait.owned || gameState.ownedEquipment?.baits?.includes(baitName)) {
+            equipBait(baitName);
+            return;
+        }
+        if (gameState.gold < bait.price) {
+            showMessage('Not enough gold!', 'fail');
+            return;
+        }
         if (gameState.gold >= bait.price) {
             gameState.gold -= bait.price;
             if (!gameState.ownedEquipment) gameState.ownedEquipment = { rods: [], baits: [] };
@@ -1064,6 +896,10 @@
     function travelToLocation(locId) {
         const loc = locations.find(l => l.id === locId);
         if (!loc) return;
+        if (fishingState.isFishing) {
+            showMessage('Reel in your line before travelling!', 'fail');
+            return;
+        }
         if (gameState.level < loc.unlockLevel) {
             showMessage(`You need level ${loc.unlockLevel} to travel here.`, 'fail');
             return;
@@ -1131,16 +967,16 @@
             '<th style="text-align:right;padding:6px;">Gold</th>' +
             '</tr>';
         players.forEach((p, idx) => {
-            const isCurrent = currentName && p.username === currentName;
+            const isCurrent = (p.uid && p.uid === window.fishingUserId) || (!p.uid && currentName && p.username === currentName);
             const rowStyle = isCurrent ? 'background:#fff3cd;' : (idx % 2 ? 'background:#f8f9fa;' : '');
             const biggest = Number(p.biggestCatchKg || 0).toFixed(2);
             html += `<tr style="${rowStyle}">` +
                 `<td style="padding:4px;">${idx + 1}</td>` +
-                `<td style="padding:4px;">${p.username || 'Unknown'}</td>` +
-                `<td style="padding:4px;text-align:right;">${p.level || 0}</td>` +
-                `<td style="padding:4px;text-align:right;">${p.totalFish || 0}</td>` +
+                `<td style="padding:4px;">${escapeHTML(p.username || 'Unknown')}</td>` +
+                `<td style="padding:4px;text-align:right;">${Number(p.level) || 0}</td>` +
+                `<td style="padding:4px;text-align:right;">${Number(p.totalFish) || 0}</td>` +
                 `<td style="padding:4px;text-align:right;">${biggest}</td>` +
-                `<td style="padding:4px;text-align:right;">${p.gold || 0}</td>` +
+                `<td style="padding:4px;text-align:right;">${Math.floor(Number(p.gold) || 0)}</td>` +
                 `</tr>`;
         });
         html += '</table>';
@@ -1153,6 +989,7 @@
         isFishing: false,
         timingInterval: null,
         biteTimeout: null,
+        slowTimeout: null,
         timingBarPosition: 0,
         timingZoneStart: 0,
         timingZoneWidth: 0,
@@ -1235,13 +1072,14 @@
             if (timingBarEl) timingBarEl.style.left = fishingState.timingBarPosition + '%';
         }, 20);
 
-        setTimeout(() => {
+        fishingState.slowTimeout = setTimeout(() => {
+            fishingState.slowTimeout = null;
             if (fishingState.isFishing) endFishing(false, 'Too slow! The fish got away!');
         }, 5000);
     }
 
     function reelIn() {
-        if (!fishingState.isFishing) return;
+        if (!fishingState.isFishing || !fishingState.timingInterval) return;
 
         const barPos = fishingState.timingBarPosition;
         const zoneStart = fishingState.timingZoneStart;
@@ -1276,8 +1114,10 @@
             const rarityChances = location.rarityChances;
             const timingBonus = timingAccuracy / 10;
             let rarityRoll = Math.random() * 100;
-            if (gameState.environment.timeOfDay === 'Night') rarityRoll -= 5;
-            rarityRoll -= timingBonus;
+            // Higher roll = rarer fish (common is checked first)
+            if (gameState.environment.timeOfDay === 'Night') rarityRoll += 5;
+            rarityRoll += timingBonus;
+            rarityRoll = Math.min(99.999, rarityRoll);
 
             let chosenRarity = 'common';
             const order = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
@@ -1359,6 +1199,10 @@
         if (fishingState.biteTimeout) {
             clearTimeout(fishingState.biteTimeout);
             fishingState.biteTimeout = null;
+        }
+        if (fishingState.slowTimeout) {
+            clearTimeout(fishingState.slowTimeout);
+            fishingState.slowTimeout = null;
         }
         fishingState.isFishing = false;
 
@@ -1505,38 +1349,49 @@
         `;
     }
 
+    let messageTimer = null;
+    let fishIconTimer = null;
+
+    // Shows a message in the fishing zone, plus a pop-up toast when another tab is open
+    function displayMessage(content, type, isHTML, duration) {
+        const catchEl = document.getElementById('catchMessage');
+        const toastEl = document.getElementById('toast');
+        const fishingTab = document.getElementById('fishingTab');
+        const useToast = !fishingTab || !fishingTab.classList.contains('active');
+
+        const reset = () => {
+            if (catchEl) { catchEl.innerHTML = ''; catchEl.className = 'catch-message'; }
+            if (toastEl) { toastEl.innerHTML = ''; toastEl.className = 'toast'; }
+        };
+        clearTimeout(messageTimer);
+        reset();
+
+        const fill = (el, cls) => {
+            if (!el) return;
+            if (isHTML) el.innerHTML = content; else el.textContent = content;
+            el.className = cls + ' catch-' + type;
+        };
+        fill(catchEl, 'catch-message');
+        if (useToast) fill(toastEl, 'toast show');
+        if (!catchEl && !toastEl) console.log(`[${type.toUpperCase()}] ${content}`);
+
+        messageTimer = setTimeout(reset, duration);
+    }
+
     function showMessage(text, type) {
-        const messageDiv = document.getElementById('catchMessage');
-        if (messageDiv) {
-            messageDiv.textContent = text;
-            messageDiv.className = `catch-message catch-${type}`;
-            setTimeout(() => {
-                messageDiv.textContent = '';
-                messageDiv.className = 'catch-message';
-            }, 3000);
-        } else {
-            console.log(`[${type.toUpperCase()}] ${text}`);
-        }
+        displayMessage(text, type, false, 3000);
     }
 
     function showMessageHTML(html, type) {
-        const messageDiv = document.getElementById('catchMessage');
-        if (messageDiv) {
-            messageDiv.innerHTML = html;
-            messageDiv.className = `catch-message catch-${type}`;
-            setTimeout(() => {
-                messageDiv.innerHTML = '';
-                messageDiv.className = 'catch-message';
-            }, 3500);
-        } else {
-            console.log(`[${type.toUpperCase()}] ${html}`);
-        }
+        displayMessage(html, type, true, 3500);
     }
 
     function updateFishIcon(icon) {
         const fishIcon = document.getElementById('fishIcon');
+        if (!fishIcon) return;
         fishIcon.textContent = icon;
-        setTimeout(() => { fishIcon.textContent = '🐟'; }, 2000);
+        clearTimeout(fishIconTimer);
+        fishIconTimer = setTimeout(() => { fishIcon.textContent = '🐟'; }, 2000);
     }
 
     // -------------------- Energy Regen --------------------
@@ -1547,99 +1402,1165 @@
                 updateUI();
                 saveGame();
             }
-        }, 5000);
+        }, ENERGY_REGEN_MS);
     }
 
     // -------------------- Save / Load --------------------
+    function defaultState() {
+        return {
+            level: 1,
+            xp: 0,
+            xpToNext: 100,
+            energy: 100,
+            maxEnergy: 100,
+            gold: 50,
+            totalFish: 0,
+            inventory: {},
+            equipment: {
+                rod: { name: 'Basic Rod', catchBonus: 0, energyCost: 10 },
+                bait: { name: 'No Bait', catchBonus: 0 }
+            },
+            ownedEquipment: { rods: [], baits: [] },
+            environment: { timeOfDay: 'Day', weather: 'Clear' },
+            currentLocationId: 'lake',
+            fishStats: {},
+            casts: 0,
+            lastSaved: 0
+        };
+    }
+
+    function num(v, fallback) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : fallback;
+    }
+
+    function toNameList(v) {
+        if (Array.isArray(v)) return v.filter(x => typeof x === 'string');
+        if (v && typeof v === 'object') return Object.values(v).filter(x => typeof x === 'string');
+        return [];
+    }
+
+    // Cleans a save from this browser or from the cloud. Firebase drops empty
+    // objects and arrays, so every nested field needs a fallback.
+    function normalizeState(raw) {
+        const src = (raw && typeof raw === 'object') ? raw : {};
+        const s = defaultState();
+
+        s.level = Math.max(1, Math.floor(num(src.level, 1)));
+        s.xp = Math.max(0, num(src.xp, 0));
+        s.xpToNext = Math.max(1, num(src.xpToNext, 100));
+        s.maxEnergy = Math.max(1, num(src.maxEnergy, 100));
+        s.energy = Math.min(s.maxEnergy, Math.max(0, num(src.energy, s.maxEnergy)));
+        s.gold = Math.max(0, num(src.gold, 50));
+        s.totalFish = Math.max(0, num(src.totalFish, 0));
+        s.casts = Math.max(0, num(src.casts, 0));
+        s.lastSaved = num(src.lastSaved, 0);
+
+        if (src.inventory && typeof src.inventory === 'object') {
+            for (const name in src.inventory) {
+                const count = Math.floor(num(src.inventory[name], 0));
+                if (count > 0 && fishDatabase.some(f => f.name === name)) s.inventory[name] = count;
+            }
+        }
+        if (src.fishStats && typeof src.fishStats === 'object') {
+            for (const name in src.fishStats) {
+                const st = src.fishStats[name];
+                if (!st || typeof st !== 'object') continue;
+                s.fishStats[name] = {
+                    caught: Math.max(0, num(st.caught, 0)),
+                    bestWeight: Math.max(0, num(st.bestWeight, 0)),
+                    bestQuality: typeof st.bestQuality === 'string' ? st.bestQuality : 'Normal'
+                };
+            }
+        }
+
+        const owned = src.ownedEquipment || {};
+        s.ownedEquipment = { rods: toNameList(owned.rods), baits: toNameList(owned.baits) };
+
+        const env = src.environment || {};
+        s.environment = {
+            timeOfDay: env.timeOfDay === 'Night' ? 'Night' : 'Day',
+            weather: ['Clear', 'Rainy', 'Stormy', 'Cloudy'].includes(env.weather) ? env.weather : 'Clear'
+        };
+
+        const loc = locations.find(l => l.id === src.currentLocationId);
+        s.currentLocationId = loc && s.level >= loc.unlockLevel ? loc.id : 'lake';
+
+        // Always take equipment stats from the shop list, so old saves get correct numbers
+        const eq = src.equipment || {};
+        const rod = equipmentDatabase.rods.find(r => r.name === (eq.rod && eq.rod.name)) || equipmentDatabase.rods[0];
+        const bait = equipmentDatabase.baits.find(b => b.name === (eq.bait && eq.bait.name)) || equipmentDatabase.baits[0];
+        if (rod.price > 0 && !s.ownedEquipment.rods.includes(rod.name)) s.ownedEquipment.rods.push(rod.name);
+        if (bait.price > 0 && !s.ownedEquipment.baits.includes(bait.name)) s.ownedEquipment.baits.push(bait.name);
+        s.equipment = {
+            rod: { name: rod.name, catchBonus: rod.catchBonus, energyCost: rod.energyCost },
+            bait: { name: bait.name, catchBonus: bait.catchBonus }
+        };
+        return s;
+    }
+
+    function applyOwnedFlags() {
+        equipmentDatabase.rods.forEach(r => {
+            r.owned = r.price === 0 || gameState.ownedEquipment.rods.includes(r.name);
+        });
+        equipmentDatabase.baits.forEach(b => {
+            b.owned = b.price === 0 || gameState.ownedEquipment.baits.includes(b.name);
+        });
+    }
+
+    // Energy keeps regenerating while the game is closed
+    function applyOfflineRegen() {
+        if (!gameState.lastSaved) return;
+        const elapsed = Date.now() - gameState.lastSaved;
+        const gained = Math.floor(elapsed / ENERGY_REGEN_MS);
+        if (gained > 0) gameState.energy = Math.min(gameState.maxEnergy, gameState.energy + gained);
+    }
+
     function saveGame() {
         try {
-            gameState.currentLocationId = gameState.currentLocationId || 'lake';
+            gameState.lastSaved = Date.now();
             localStorage.setItem('fishingRPG', JSON.stringify(gameState));
-
-            // Also sync to cloud if authenticated
-            try {
-                if (window.syncCloudSave && window.fishingUserId) {
-                    window.syncCloudSave();
-                }
-            } catch (e) {
-                console.error('Error syncing cloud save:', e);
-            }
         } catch (e) {
             console.error('Error saving game:', e);
+        }
+        try {
+            if (window.scheduleCloudSave) window.scheduleCloudSave();
+        } catch (e) {
+            console.error('Error syncing cloud save:', e);
         }
     }
 
     function loadGame() {
+        let raw = null;
         try {
             const saved = localStorage.getItem('fishingRPG');
-            if (saved) {
-                const loaded = JSON.parse(saved);
-                gameState = {
-                    level: loaded.level || 1,
-                    xp: loaded.xp || 0,
-                    xpToNext: loaded.xpToNext || 100,
-                    energy: loaded.energy !== undefined ? loaded.energy : (loaded.maxEnergy || 100),
-                    maxEnergy: loaded.maxEnergy || 100,
-                    gold: loaded.gold !== undefined ? loaded.gold : 50,
-                    totalFish: loaded.totalFish || 0,
-                    inventory: loaded.inventory || {},
-                    equipment: loaded.equipment || {
-                        rod: { name: 'Basic Rod', catchBonus: 0, energyCost: 10 },
-                        bait: { name: 'No Bait', catchBonus: 0 }
-                    },
-                    ownedEquipment: loaded.ownedEquipment || { rods: [], baits: [] },
-                    environment: loaded.environment || { timeOfDay: 'Day', weather: 'Clear' },
-                    currentLocationId: loaded.currentLocationId || 'lake',
-                    fishStats: loaded.fishStats || {},
-                    casts: loaded.casts || 0
-                };
-                window.gameState = gameState;
-
-                if (gameState.ownedEquipment) {
-                    gameState.ownedEquipment.rods?.forEach(rodName => {
-                        const rod = equipmentDatabase.rods.find(r => r.name === rodName);
-                        if (rod) rod.owned = true;
-                    });
-                    gameState.ownedEquipment.baits?.forEach(baitName => {
-                        const bait = equipmentDatabase.baits.find(b => b.name === baitName);
-                        if (bait) bait.owned = true;
-                    });
-                }
-            }
+            if (saved) raw = JSON.parse(saved);
         } catch (e) {
-            console.error('Error loading game:', e);
+            console.error('Error loading game (save kept as fishingRPG_corrupt):', e);
+            try { localStorage.setItem('fishingRPG_corrupt', localStorage.getItem('fishingRPG')); } catch (_) {}
         }
+        gameState = normalizeState(raw);
+        window.gameState = gameState;
+        applyOwnedFlags();
+        applyOfflineRegen();
     }
 
-    // -------------------- Init --------------------
-    function initGame() {
-        loadGame();
+    function renderAll() {
         renderEquipment();
         renderShop();
         renderSell();
         renderLocations();
         renderEncyclopedia();
         updateUI();
+    }
+
+    // Called by the online script when the cloud save should replace this browser's save
+    function applyGameState(data) {
+        if (fishingState.isFishing) endFishing(false);
+        gameState = normalizeState(data);
+        window.gameState = gameState;
+        applyOwnedFlags();
+        applyOfflineRegen();
+        renderAll();
+        saveGame();
+    }
+
+    // -------------------- Helpers --------------------
+    function escapeHTML(str) {
+        return String(str ?? '').replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function setOnlineStatus(text) {
+        const el = document.getElementById('onlineCount');
+        if (el) el.textContent = text;
+    }
+
+    // Placeholders until the online script loads (or if it can't load at all)
+    window.sendChatMessage = function () { showMessage('Chat is not connected right now.', 'fail'); };
+    window.changeUsername = function () { showMessage('Online features are not connected right now.', 'fail'); };
+
+    Object.assign(window, {
+        goFishing, reelIn, switchTab, buyRod, equipRod, buyBait, equipBait, sellFish,
+        travelToLocation, saveGame, applyGameState, renderAll, escapeHTML, setOnlineStatus,
+        showMessage
+    });
+
+    // -------------------- Init --------------------
+    function initGame() {
+        loadGame();
+        renderAll();
         startEnergyRegen();
     }
 
     window.addEventListener('DOMContentLoaded', function () {
         try {
             initGame();
-            window.goFishing = goFishing;
-            window.reelIn = reelIn;
-            window.switchTab = switchTab;
-            window.buyRod = buyRod;
-            window.equipRod = equipRod;
-            window.buyBait = buyBait;
-            window.equipBait = equipBait;
-            window.sellFish = sellFish;
-            window.travelToLocation = travelToLocation;
         } catch (e) {
             console.error('Error initializing game:', e);
             alert('Error loading game. Please refresh the page.');
         }
+        window._resolveGameReady();
+
+        const chatInput = document.getElementById('chatInput');
+        if (chatInput) {
+            chatInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    window.sendChatMessage();
+                }
+            });
+        }
+
+        // If the online server never answers, say so instead of "Connecting..." forever
+        setTimeout(() => {
+            if (window.onlineConnected) return;
+            const lb = document.getElementById('leaderboardContent');
+            if (lb && /Connecting/.test(lb.textContent)) {
+                lb.innerHTML = '<p style="color:#999;text-align:center;padding:15px;">Could not reach the online server. Your progress is still saved in this browser.</p>';
+            }
+            setOnlineStatus('Offline');
+        }, 15000);
     });
+</script>
+
+<!-- SCENE RENDERER: draws the animated fishing world behind the controls -->
+<script>
+(function () {
+    const canvas = document.getElementById('sceneCanvas');
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, HZ = 0;
+
+    // ---------- helpers ----------
+    function rng(seed) {
+        let s = (seed >>> 0) || 1;
+        return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+    }
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    function hexToRgb(h) {
+        h = h.replace('#', '');
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    function shade(hex, f) {
+        const [r, g, b] = hexToRgb(hex);
+        return `rgb(${clamp(r * f, 0, 255) | 0},${clamp(g * f, 0, 255) | 0},${clamp(b * f, 0, 255) | 0})`;
+    }
+    function rgba(hex, a) {
+        const [r, g, b] = hexToRgb(hex);
+        return `rgba(${r},${g},${b},${a})`;
+    }
+
+    // ---------- look of each location ----------
+    const THEMES = {
+        lake: {
+            land: 'pines',
+            day:   { sky: ['#4f8fc9', '#a9d3ee', '#e6f2f5'], water: ['#6a9bb5', '#2b5f80', '#0f2c42'], far: '#7d98a8', near: '#2f4a3a', glow: '#fff6d8' },
+            night: { sky: ['#02060f', '#0b1a33', '#22375a'], water: ['#1a2f45', '#0b1a2a', '#03080f'], far: '#1b2a3a', near: '#0a1410', glow: '#dfe6ff' }
+        },
+        ocean: {
+            land: 'sea',
+            day:   { sky: ['#2f7fd0', '#8cc3ee', '#e2f1fa'], water: ['#3a88b5', '#0f4a75', '#04213a'], far: '#7aa4c4', near: '#34474f', glow: '#fff6d8' },
+            night: { sky: ['#010510', '#081633', '#1a2f55'], water: ['#12304f', '#061630', '#020812'], far: '#14243a', near: '#05090d', glow: '#dfe6ff' }
+        },
+        swamp: {
+            land: 'swamp',
+            day:   { sky: ['#7d9488', '#b9c7ad', '#dfe3c8'], water: ['#5f6d45', '#33402a', '#151c10'], far: '#71826a', near: '#2a3523', glow: '#f4f0c8' },
+            night: { sky: ['#03070a', '#0f1d1a', '#22352c'], water: ['#1c2618', '#10170d', '#050805'], far: '#18241d', near: '#080d08', glow: '#d9e8c8' }
+        },
+        volcano: {
+            land: 'volcano',
+            day:   { sky: ['#3b1712', '#a3412a', '#f0a05a'], water: ['#ff8a30', '#c2360f', '#4a0c04'], far: '#5a2a20', near: '#1e0d0a', glow: '#ffd08a' },
+            night: { sky: ['#080202', '#2a0906', '#6e1a0c'], water: ['#ff6a1a', '#a82a08', '#300602'], far: '#2a0f0a', near: '#0c0504', glow: '#ffb070' }
+        }
+    };
+    const WEATHER_COVER = { Clear: 0, Cloudy: 0.4, Rainy: 0.6, Stormy: 0.85 };
+    const WEATHER_ICON = { Clear: '✨', Cloudy: '☁️', Rainy: '🌧️', Stormy: '⛈️' };
+    const RARITY_COLORS = { common: '#a7b4bd', uncommon: '#6fcf86', rare: '#58a8ff', epic: '#b884ff', legendary: '#ffcf40' };
+    const RARITY_SIZE = { common: 13, uncommon: 15, rare: 18, epic: 21, legendary: 17 };
+
+    // ---------- world state ----------
+    let land = null;
+    let stars = [], clouds = [], shadows = [], glints = [], flies = [], crusts = [];
+    const ripples = [], drops = [], rain = [], embers = [], smoke = [];
+    let jump = null, flash = 0, bolt = null, boltLife = 0, fade = 0, time = 0, smokeT = 0;
+    let lastLoc = null, lastEnvKey = '', phase = 'idle', castT = 0, biteRippleT = 0;
+    let prevFishing = false, prevBite = false;
+    const bob = { x: 0, y: 0, sx: 0, sy: 0, tx: 0, ty: 0 };
+
+    function env() {
+        const gs = window.gameState || {};
+        const e = gs.environment || {};
+        const loc = THEMES[gs.currentLocationId] ? gs.currentLocationId : 'lake';
+        return { loc, night: e.timeOfDay === 'Night', weather: WEATHER_COVER[e.weather] !== undefined ? e.weather : 'Clear' };
+    }
+
+    function makeCloudSprite(dark) {
+        const c = document.createElement('canvas');
+        c.width = 280; c.height = 120;
+        const g = c.getContext('2d');
+        const r = rng(dark ? 71 : 31);
+        const col = dark ? '138,146,158' : '255,255,255';
+        for (let i = 0; i < 30; i++) {
+            const x = 45 + r() * 190, y = 50 + r() * 34 - (Math.abs(x - 140) < 55 ? 14 : 0), rad = 22 + r() * 34;
+            const grd = g.createRadialGradient(x, y, 0, x, y, rad);
+            grd.addColorStop(0, `rgba(${col},0.34)`);
+            grd.addColorStop(1, `rgba(${col},0)`);
+            g.fillStyle = grd;
+            g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+        }
+        return c;
+    }
+    const cloudLight = makeCloudSprite(false);
+    const cloudDark = makeCloudSprite(true);
+
+    function generateWorld() {
+        const r = rng(1234);
+        stars = Array.from({ length: 150 }, () => ({ x: r(), y: r() * 0.95, s: 0.4 + r() * 1.3, p: r() * 6.28 }));
+        clouds = Array.from({ length: 11 }, (_, i) => ({ x: r(), y: 0.04 + r() * 0.34, s: 0.6 + r() * 0.9, v: 0.004 + r() * 0.008, dark: i % 2 === 1 }));
+        shadows = Array.from({ length: 4 }, () => ({ x: r(), y: 0.3 + r() * 0.6, dir: r() < 0.5 ? -1 : 1, v: 0.008 + r() * 0.015, s: 0.6 + r() * 0.8, wob: r() * 6 }));
+        glints = [];
+        const rows = 28;
+        for (let i = 0; i < rows; i++) {
+            const segs = [];
+            const n = 4 + Math.floor(r() * 6);
+            for (let k = 0; k < n; k++) segs.push({ x: r(), len: 0.02 + r() * 0.05 });
+            glints.push({ t: (i + 1) / rows, segs, speed: (r() < 0.5 ? -1 : 1) * (0.004 + r() * 0.01), ph: r() * 6.28 });
+        }
+        flies = Array.from({ length: 18 }, () => ({ x: r(), y: 0.42 + r() * 0.35, p: r() * 6.28, v: 0.3 + r() * 0.6 }));
+        crusts = Array.from({ length: 22 }, () => ({ x: r(), y: r(), w: 0.04 + r() * 0.09, v: (r() - 0.5) * 0.004 }));
+    }
+
+    function buildLand(loc) {
+        const r = rng(loc.length * 977 + loc.charCodeAt(0));
+        const type = THEMES[loc].land;
+        const d = { type, ridge: [], trees: [], dead: [], cone: null, island: null };
+        const p1 = r() * 6, p2 = r() * 6, p3 = r() * 6;
+        const amp = type === 'sea' ? 0 : (type === 'volcano' ? H * 0.07 : H * 0.055);
+        for (let x = 0; x <= W + 20; x += 16) {
+            const y = HZ - amp * (0.55 + 0.25 * Math.sin(x * 0.004 + p1) + 0.15 * Math.sin(x * 0.011 + p2) + 0.06 * Math.sin(x * 0.03 + p3));
+            d.ridge.push([x, y]);
+        }
+        if (type === 'pines') {
+            for (let x = -10; x < W + 20; x += 5 + r() * 10) d.trees.push({ x, h: H * (0.025 + r() * 0.05) });
+        }
+        if (type === 'swamp') {
+            for (let x = -10; x < W + 20; x += 10 + r() * 14) d.trees.push({ x, h: H * (0.02 + r() * 0.03) });
+            for (let i = 0; i < 6; i++) d.dead.push({ x: W * (0.06 + r() * 0.9), h: H * (0.1 + r() * 0.12), seed: Math.floor(r() * 1e6) });
+        }
+        if (type === 'volcano') d.cone = { l: W * 0.4, r: W * 0.88, top: HZ - H * 0.3, cx: W * 0.63, cw: W * 0.045 };
+        if (type === 'sea') d.island = { x: W * 0.86, w: W * 0.09, h: H * 0.022 };
+        return d;
+    }
+
+    function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = Math.max(1, rect.width);
+        H = Math.max(1, rect.height);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        HZ = H * 0.46;
+        land = buildLand(env().loc);
+    }
+
+    function geo() {
+        const deckY = H * 0.8;
+        const deckEnd = Math.max(150, W * 0.28);
+        const fx = deckEnd - 34;
+        return {
+            deckY, deckEnd, fx,
+            grip: { x: fx + 13, y: deckY - 44 },
+            tip: { x: fx + Math.max(110, W * 0.15), y: deckY - H * 0.34 }
+        };
+    }
+    function sunPos(night) {
+        return night ? { x: W * 0.72, y: HZ * 0.26 } : { x: W * 0.76, y: HZ * 0.34 };
+    }
+
+    // ---------- effects ----------
+    function addRipple(x, y, max, warm) {
+        ripples.push({ x, y, r: 2, max: max || 40, warm: !!warm });
+    }
+    function splash(x, y, n, power, warm) {
+        for (let i = 0; i < n; i++) {
+            drops.push({
+                x, y,
+                vx: (Math.random() - 0.5) * 140 * power,
+                vy: -(80 + Math.random() * 170) * power,
+                life: 1, warm: !!warm
+            });
+        }
+    }
+
+    // ---------- drawing: sky ----------
+    function drawSky(th, e, cover) {
+        const g = ctx.createLinearGradient(0, 0, 0, HZ);
+        g.addColorStop(0, th.sky[0]);
+        g.addColorStop(0.65, th.sky[1]);
+        g.addColorStop(1, th.sky[2]);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, HZ + 2);
+
+        const sp = sunPos(e.night);
+        if (e.night) {
+            ctx.fillStyle = '#ffffff';
+            stars.forEach(s => {
+                const a = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 1.6 + s.p))) * (1 - cover * 0.9);
+                if (a <= 0.02 || s.y * HZ > HZ - 6) return;
+                ctx.globalAlpha = a;
+                ctx.fillRect(s.x * W, s.y * HZ, s.s, s.s);
+            });
+            ctx.globalAlpha = 1;
+            // moon
+            const mr = Math.min(W, H) * 0.03;
+            const glow = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, mr * 7);
+            glow.addColorStop(0, rgba(th.glow, 0.28 * (1 - cover * 0.7)));
+            glow.addColorStop(1, rgba(th.glow, 0));
+            ctx.fillStyle = glow;
+            ctx.fillRect(sp.x - mr * 7, sp.y - mr * 7, mr * 14, mr * 14);
+            ctx.fillStyle = '#f1f2ea';
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, mr, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(120,120,110,0.18)';
+            [[-0.3, -0.2, 0.25], [0.35, 0.1, 0.18], [-0.05, 0.4, 0.15]].forEach(([dx, dy, rr]) => {
+                ctx.beginPath(); ctx.arc(sp.x + dx * mr, sp.y + dy * mr, rr * mr, 0, Math.PI * 2); ctx.fill();
+            });
+        } else {
+            const sr = Math.min(W, H) * 0.035;
+            const glow = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sr * 9);
+            glow.addColorStop(0, rgba(th.glow, 0.55 * (1 - cover * 0.8)));
+            glow.addColorStop(1, rgba(th.glow, 0));
+            ctx.fillStyle = glow;
+            ctx.fillRect(sp.x - sr * 9, sp.y - sr * 9, sr * 18, sr * 18);
+            ctx.fillStyle = rgba(th.glow, 1 - cover * 0.75);
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, sr, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (cover > 0) {
+            ctx.fillStyle = e.night ? `rgba(8,10,14,${cover * 0.55})` : `rgba(96,106,116,${cover * 0.62})`;
+            ctx.fillRect(0, 0, W, HZ + 2);
+        }
+
+        // clouds
+        const count = Math.round(3 + cover * 8);
+        const scale = Math.max(0.6, W / 900);
+        for (let i = 0; i < Math.min(count, clouds.length); i++) {
+            const c = clouds[i];
+            const sprite = (cover > 0.5 || (c.dark && cover > 0.25) || e.loc === 'volcano') ? cloudDark : cloudLight;
+            const w = 280 * c.s * scale, h = 120 * c.s * scale;
+            const x = c.x * (W + w * 2) - w;
+            ctx.globalAlpha = e.night ? 0.35 : (e.loc === 'volcano' ? 0.55 : 0.9);
+            ctx.drawImage(sprite, x, c.y * HZ, w, h);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    // ---------- drawing: land ----------
+    function branch(r, x, y, len, ang, w, depth) {
+        const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+        ctx.lineWidth = w;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+        if (depth <= 0) return;
+        for (let i = 0; i < 2; i++) branch(r, x2, y2, len * (0.55 + r() * 0.2), ang + (r() - 0.5) * 1.3, w * 0.65, depth - 1);
+    }
+
+    function drawLand(d, th, e) {
+        if (!d) return;
+        if (d.type !== 'sea') {
+            ctx.fillStyle = th.far;
+            ctx.beginPath(); ctx.moveTo(0, HZ + 1);
+            d.ridge.forEach(([x, y]) => ctx.lineTo(x, y));
+            ctx.lineTo(W + 20, HZ + 1); ctx.closePath(); ctx.fill();
+        }
+        if (d.cone) {
+            const c = d.cone;
+            ctx.fillStyle = th.near;
+            ctx.beginPath();
+            ctx.moveTo(c.l, HZ + 1);
+            ctx.quadraticCurveTo(c.cx - c.cw * 1.6, c.top + H * 0.07, c.cx - c.cw, c.top);
+            ctx.lineTo(c.cx + c.cw, c.top);
+            ctx.quadraticCurveTo(c.cx + c.cw * 1.9, c.top + H * 0.08, c.r, HZ + 1);
+            ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,120,40,0.55)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(c.cx - c.cw * 0.3, c.top + 2);
+            ctx.quadraticCurveTo(c.cx - c.cw * 1.1, c.top + H * 0.13, c.cx - c.cw * 2.4, HZ); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(c.cx + c.cw * 0.4, c.top + 2);
+            ctx.quadraticCurveTo(c.cx + c.cw * 1.2, c.top + H * 0.1, c.cx + c.cw * 2.8, HZ); ctx.stroke();
+            const pulse = 0.75 + 0.25 * Math.sin(time * 2.2);
+            const g = ctx.createRadialGradient(c.cx, c.top, 0, c.cx, c.top, c.cw * 3.2);
+            g.addColorStop(0, `rgba(255,180,70,${0.75 * pulse})`);
+            g.addColorStop(1, 'rgba(255,80,20,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(c.cx, c.top, c.cw * 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+        if (d.type === 'pines') {
+            ctx.fillStyle = th.near;
+            ctx.beginPath();
+            d.trees.forEach(t => {
+                const w = t.h * 0.42;
+                for (let k = 0; k < 3; k++) {
+                    const tw = w * (1 - k * 0.25), ty = HZ + 1 - t.h * k * 0.28;
+                    ctx.moveTo(t.x - tw, ty); ctx.lineTo(t.x, ty - t.h * 0.55); ctx.lineTo(t.x + tw, ty); ctx.closePath();
+                }
+            });
+            ctx.fill();
+        }
+        if (d.type === 'swamp') {
+            ctx.fillStyle = th.near;
+            ctx.beginPath();
+            d.trees.forEach(t => { ctx.moveTo(t.x + t.h, HZ + 1); ctx.arc(t.x, HZ + 1, t.h, Math.PI, 0); });
+            ctx.fill();
+            ctx.strokeStyle = th.near;
+            ctx.lineCap = 'round';
+            d.dead.forEach(t => {
+                const r = rng(t.seed);
+                branch(r, t.x, HZ + 2, t.h * 0.45, -Math.PI / 2 + (r() - 0.5) * 0.2, 4, 4);
+            });
+        }
+        if (d.island) {
+            const is = d.island;
+            ctx.fillStyle = th.near;
+            ctx.beginPath(); ctx.ellipse(is.x, HZ + 1, is.w / 2, is.h, 0, Math.PI, 0); ctx.fill();
+            const th2 = H * 0.075, bx = is.x + is.w * 0.1, by = HZ - is.h * 0.6;
+            ctx.fillStyle = e.night ? '#2a2f36' : '#e9e4da';
+            ctx.beginPath();
+            ctx.moveTo(bx - 6, by); ctx.lineTo(bx - 4, by - th2); ctx.lineTo(bx + 4, by - th2); ctx.lineTo(bx + 6, by); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = e.night ? '#3a1c1c' : '#b8433a';
+            ctx.fillRect(bx - 5.2, by - th2 * 0.55, 10.4, th2 * 0.15);
+            ctx.fillStyle = '#ffe9a8';
+            ctx.fillRect(bx - 3, by - th2 - 6, 6, 6);
+        }
+    }
+
+    function drawLighthouseBeam(d, e) {
+        if (!d || !d.island || !e.night) return;
+        const bx = d.island.x + d.island.w * 0.1, by = HZ - d.island.h * 0.6 - H * 0.075 - 3;
+        const a = time * 0.9;
+        const reach = W * 0.5;
+        const facing = Math.cos(a);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(bx, by, 0, bx, by, 14);
+        g.addColorStop(0, 'rgba(255,235,170,0.9)');
+        g.addColorStop(1, 'rgba(255,235,170,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(bx, by, 14, 0, Math.PI * 2); ctx.fill();
+        const len = reach * facing;
+        const grad = ctx.createLinearGradient(bx, by, bx + len, by);
+        grad.addColorStop(0, `rgba(255,235,170,${0.35 * Math.abs(facing)})`);
+        grad.addColorStop(1, 'rgba(255,235,170,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.moveTo(bx, by - 2); ctx.lineTo(bx + len, by - 26); ctx.lineTo(bx + len, by + 22); ctx.lineTo(bx, by + 2); ctx.closePath(); ctx.fill();
+        ctx.restore();
+    }
+
+    // ---------- drawing: water ----------
+    function drawWater(th, e, cover) {
+        const lava = e.loc === 'volcano';
+        const g = ctx.createLinearGradient(0, HZ, 0, H);
+        g.addColorStop(0, th.water[0]);
+        g.addColorStop(0.35, th.water[1]);
+        g.addColorStop(1, th.water[2]);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, HZ, W, H - HZ);
+
+        // mirrored, squashed reflection of the shore
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, HZ, W, H - HZ); ctx.clip();
+        ctx.globalAlpha = lava ? 0.22 : 0.32;
+        const k = 0.55;
+        ctx.translate(0, HZ * (1 + k));
+        ctx.scale(1, -k);
+        drawLand(land, th, e);
+        ctx.restore();
+
+        // sky colour bleeding into the water near the horizon
+        const hz = ctx.createLinearGradient(0, HZ, 0, HZ + (H - HZ) * 0.35);
+        hz.addColorStop(0, rgba(th.sky[2], lava ? 0.15 : 0.35));
+        hz.addColorStop(1, rgba(th.sky[2], 0));
+        ctx.fillStyle = hz;
+        ctx.fillRect(0, HZ, W, (H - HZ) * 0.35);
+
+        // cooled lava crust
+        if (lava) {
+            ctx.fillStyle = 'rgba(50,14,6,0.35)';
+            crusts.forEach(c => {
+                const y = HZ + (H - HZ) * (0.08 + c.y * 0.92);
+                const t = (y - HZ) / (H - HZ);
+                const x = (((c.x + time * c.v) % 1) + 1) % 1 * W;
+                ctx.beginPath(); ctx.ellipse(x, y, c.w * W * (0.4 + t), 1.5 + t * 6, 0, 0, Math.PI * 2); ctx.fill();
+            });
+        }
+
+        // sun / moon glitter path
+        const sp = sunPos(e.night);
+        const strength = (e.night ? 0.28 : 0.4) * (1 - cover * 0.85);
+        if (strength > 0.02) {
+            for (let i = 0; i < 46; i++) {
+                const t = i / 46;
+                const y = HZ + (H - HZ) * Math.pow(t, 1.3) * 0.92;
+                const w = (6 + t * 80) * (0.45 + 0.55 * Math.sin(time * 2.1 + i * 1.7));
+                if (w <= 0) continue;
+                ctx.fillStyle = rgba(th.glow, strength * (1 - t));
+                ctx.fillRect(sp.x - w / 2 + Math.sin(time + i) * 6, y, w, 1.2 + t * 2.2);
+            }
+        }
+
+        // moving wave glints, bigger and further apart toward the viewer
+        const rough = e.weather === 'Stormy' ? 1.9 : (e.weather === 'Rainy' ? 1.35 : 1);
+        ctx.lineCap = 'round';
+        glints.forEach(row => {
+            const t = row.t;
+            const y = HZ + (H - HZ) * Math.pow(t, 1.7);
+            const amp = (0.6 + t * 3.6) * rough;
+            ctx.lineWidth = 0.6 + t * 1.7;
+            ctx.strokeStyle = lava
+                ? `rgba(255,214,130,${0.14 + t * 0.3})`
+                : `rgba(255,255,255,${(e.night ? 0.05 : 0.09) + t * 0.13})`;
+            ctx.beginPath();
+            row.segs.forEach(s => {
+                const L = s.len * W * (0.5 + t);
+                const x = ((((s.x + time * row.speed) % 1) + 1) % 1) * (W + L) - L;
+                const yy = y + Math.sin(time * 1.6 * rough + row.ph + s.x * 20) * amp;
+                ctx.moveTo(x, yy);
+                ctx.quadraticCurveTo(x + L / 2, yy - amp, x + L, yy);
+            });
+            ctx.stroke();
+        });
+
+        // soft haze where sky meets water
+        const haze = ctx.createLinearGradient(0, HZ - H * 0.03, 0, HZ + H * 0.03);
+        haze.addColorStop(0, rgba(th.sky[2], 0));
+        haze.addColorStop(0.5, rgba(th.sky[2], lava ? 0.35 : 0.25));
+        haze.addColorStop(1, rgba(th.sky[2], 0));
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, HZ - H * 0.03, W, H * 0.06);
+    }
+
+    function drawFish(x, y, ang, size, color, flip, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha == null ? 1 : alpha;
+        ctx.translate(x, y);
+        ctx.scale(flip ? -1 : 1, 1);
+        ctx.rotate(ang);
+        const g = ctx.createLinearGradient(0, -size * 0.4, 0, size * 0.4);
+        g.addColorStop(0, shade(color, 0.75));
+        g.addColorStop(0.5, shade(color, 1.1));
+        g.addColorStop(1, shade(color, 1.35));
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(0, 0, size, size * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.85, 0);
+        ctx.lineTo(-size * 1.45, -size * 0.42);
+        ctx.quadraticCurveTo(-size * 1.25, 0, -size * 1.45, size * 0.42);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.2, -size * 0.32); ctx.quadraticCurveTo(size * 0.05, -size * 0.7, size * 0.3, -size * 0.3); ctx.fill();
+        if (alpha == null || alpha > 0.5) {
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(size * 0.62, -size * 0.07, size * 0.09, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#111';
+            ctx.beginPath(); ctx.arc(size * 0.64, -size * 0.07, size * 0.05, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function drawShadows(e, dt) {
+        if (e.loc === 'volcano') return;
+        shadows.forEach(s => {
+            s.x += s.dir * s.v * dt;
+            if (s.x > 1.15) s.x = -0.15;
+            if (s.x < -0.15) s.x = 1.15;
+            const y = HZ + (H - HZ) * s.y;
+            const size = (8 + s.y * 26) * s.s;
+            drawFish(s.x * W, y + Math.sin(time + s.wob) * 3, Math.sin(time * 3 + s.wob) * 0.06, size, '#000000', s.dir < 0, e.night ? 0.08 : 0.16);
+        });
+    }
+
+    function drawRipples(dt) {
+        for (let i = ripples.length - 1; i >= 0; i--) {
+            const r = ripples[i];
+            r.r += dt * 28;
+            const a = 1 - r.r / r.max;
+            if (a <= 0) { ripples.splice(i, 1); continue; }
+            ctx.strokeStyle = r.warm ? `rgba(255,220,150,${a * 0.6})` : `rgba(255,255,255,${a * 0.5})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+    }
+
+    function drawDrops(dt) {
+        for (let i = drops.length - 1; i >= 0; i--) {
+            const d = drops[i];
+            d.vy += 520 * dt;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.life -= dt * 1.4;
+            if (d.life <= 0) { drops.splice(i, 1); continue; }
+            ctx.fillStyle = d.warm ? `rgba(255,190,110,${d.life})` : `rgba(235,245,255,${d.life * 0.85})`;
+            ctx.beginPath(); ctx.arc(d.x, d.y, 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+
+    // ---------- drawing: dock and angler ----------
+    function drawDock(e, L) {
+        const { deckY, deckEnd } = geo();
+        const lava = e.loc === 'volcano';
+        for (let x = deckEnd - 12; x > -20; x -= 66) {
+            ctx.fillStyle = shade('#3d2817', L);
+            ctx.fillRect(x - 5, deckY, 10, H - deckY + 4);
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.fillRect(x + 2, deckY, 3, H - deckY + 4);
+            ctx.fillStyle = lava ? 'rgba(255,170,80,0.35)' : 'rgba(255,255,255,0.18)';
+            ctx.fillRect(x - 8, deckY + (H - deckY) * 0.55 + Math.sin(time * 2 + x) * 1.5, 16, 1.5);
+        }
+        const wood = lava ? '#4a3226' : '#6e4b2d';
+        ctx.fillStyle = shade(wood, L * 0.7);
+        ctx.fillRect(-10, deckY + 4, deckEnd + 10, 10);
+        ctx.fillStyle = shade(wood, L);
+        ctx.fillRect(-10, deckY - 4, deckEnd + 10, 9);
+        ctx.fillStyle = shade(wood, L * 1.3);
+        ctx.fillRect(-10, deckY - 4, deckEnd + 10, 1.5);
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        for (let x = 18; x < deckEnd; x += 26) ctx.fillRect(x, deckY - 4, 1, 9);
+
+        // bucket and tackle box
+        const bx = deckEnd - 92;
+        ctx.fillStyle = shade('#6c7a80', L);
+        ctx.beginPath(); ctx.moveTo(bx - 9, deckY - 22); ctx.lineTo(bx + 9, deckY - 22); ctx.lineTo(bx + 7, deckY - 4); ctx.lineTo(bx - 7, deckY - 4); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = shade('#3a4246', L); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(bx, deckY - 22, 9, Math.PI, 0); ctx.stroke();
+        ctx.fillStyle = shade('#2f5a3a', L);
+        ctx.fillRect(deckEnd - 140, deckY - 14, 28, 10);
+        ctx.fillStyle = shade('#1f3d27', L);
+        ctx.fillRect(deckEnd - 132, deckY - 17, 12, 3);
+    }
+
+    function drawAngler(e, L) {
+        const { deckY, fx, grip, tip } = geo();
+        const skin = shade('#c69c7a', e.night ? 0.35 : L * 0.95);
+        const jacket = shade('#4a5a3a', e.night ? 0.32 : L);
+        const pants = shade('#2e3a4a', e.night ? 0.3 : L);
+        const hat = shade('#6a5636', e.night ? 0.32 : L);
+        const boot = shade('#221a14', e.night ? 0.5 : L);
+
+        // legs and boots
+        ctx.fillStyle = pants;
+        ctx.fillRect(fx - 7, deckY - 30, 6, 27);
+        ctx.fillRect(fx + 1, deckY - 30, 6, 27);
+        ctx.fillStyle = boot;
+        ctx.fillRect(fx - 8, deckY - 7, 8, 4);
+        ctx.fillRect(fx + 1, deckY - 7, 9, 4);
+        // body
+        ctx.fillStyle = jacket;
+        ctx.beginPath();
+        ctx.moveTo(fx - 10, deckY - 28);
+        ctx.lineTo(fx - 8, deckY - 56);
+        ctx.quadraticCurveTo(fx, deckY - 61, fx + 9, deckY - 56);
+        ctx.lineTo(fx + 10, deckY - 28);
+        ctx.closePath(); ctx.fill();
+        // head and hat
+        ctx.fillStyle = skin;
+        ctx.beginPath(); ctx.arc(fx + 1, deckY - 66, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = hat;
+        ctx.beginPath(); ctx.ellipse(fx + 1, deckY - 70, 12, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(fx - 5, deckY - 77, 12, 7);
+        // arms
+        ctx.strokeStyle = jacket; ctx.lineCap = 'round'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(fx + 5, deckY - 53); ctx.lineTo(grip.x, grip.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(fx - 4, deckY - 52); ctx.lineTo(grip.x - 6, grip.y + 6); ctx.stroke();
+
+        // rod: bends harder when a fish is on
+        let bend = phase === 'bite' ? 0.34 : (phase === 'waiting' ? 0.12 : 0.06);
+        const T = { x: tip.x, y: tip.y };
+        if (phase === 'bite') {
+            T.x += (bob.x - T.x) * 0.07 + Math.sin(time * 30) * 2;
+            T.y += H * 0.06 + Math.sin(time * 24) * 3;
+        }
+        if (phase === 'casting' && castT < 0.25) {
+            T.x -= W * 0.08 * (1 - castT / 0.25);
+            T.y -= H * 0.05 * (1 - castT / 0.25);
+        }
+        const S = { x: grip.x - 12, y: grip.y + 10 };
+        const mx = (S.x + T.x) / 2, my = (S.y + T.y) / 2;
+        const dx = T.x - S.x, dy = T.y - S.y;
+        const C = { x: mx - dy * bend * -0.5 + dx * 0.05, y: my + dx * bend * 0.5 };
+        ctx.strokeStyle = shade('#2a1d12', e.night ? 0.6 : 1);
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(S.x, S.y); ctx.quadraticCurveTo(C.x, C.y, T.x, T.y); ctx.stroke();
+        ctx.strokeStyle = shade('#5b4128', e.night ? 0.6 : 1);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(mx, my); ctx.quadraticCurveTo((C.x + T.x) / 2, (C.y + T.y) / 2, T.x, T.y); ctx.stroke();
+        ctx.fillStyle = shade('#9aa3a8', e.night ? 0.5 : L);
+        ctx.beginPath(); ctx.arc(grip.x - 4, grip.y + 5, 3.5, 0, Math.PI * 2); ctx.fill();
+        return T;
+    }
+
+    function drawLine(T, e) {
+        ctx.strokeStyle = e.night ? 'rgba(230,230,220,0.35)' : 'rgba(240,240,230,0.6)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (phase === 'idle') {
+            const sway = Math.sin(time * 1.5) * 4;
+            ctx.moveTo(T.x, T.y);
+            ctx.quadraticCurveTo(T.x + sway, T.y + 22, T.x + sway * 1.5, T.y + 42);
+            ctx.stroke();
+            ctx.fillStyle = '#e0402f';
+            ctx.beginPath(); ctx.ellipse(T.x + sway * 1.5, T.y + 45, 2.2, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+            return;
+        }
+        const sag = phase === 'bite' ? 0 : (phase === 'casting' ? 6 : 34);
+        ctx.moveTo(T.x, T.y);
+        ctx.quadraticCurveTo((T.x + bob.x) / 2, (T.y + bob.y) / 2 + sag, bob.x, bob.y - 4);
+        ctx.stroke();
+    }
+
+    function drawBobber(e) {
+        if (phase === 'idle') return;
+        const x = bob.x, y = bob.y;
+        if (phase !== 'casting') {
+            ctx.strokeStyle = e.loc === 'volcano' ? 'rgba(255,220,150,0.5)' : 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.ellipse(x, y + 1, 8, 2.4, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = '#f4f4f0';
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = '#e0402f';
+        ctx.beginPath(); ctx.arc(x, y, 5, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#222';
+        ctx.fillRect(x - 0.75, y - 10, 1.5, 5);
+        if (phase !== 'casting') {
+            ctx.fillStyle = rgba(e.night ? THEMES[e.loc].night.water[0] : THEMES[e.loc].day.water[0], 0.55);
+            ctx.beginPath(); ctx.ellipse(x, y + 3.5, 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+
+    function drawJump(dt) {
+        if (!jump) return;
+        jump.t += dt;
+        const p = jump.t / jump.dur;
+        if (p >= 1) {
+            splash(jump.x0 + jump.dir * 95, jump.y0, 14, 0.8, jump.warm);
+            addRipple(jump.x0 + jump.dir * 95, jump.y0, 60, jump.warm);
+            jump = null;
+            return;
+        }
+        const x = jump.x0 + jump.dir * 95 * p;
+        const y = jump.y0 - Math.sin(Math.PI * p) * H * 0.17;
+        const vx = 95, vy = -Math.cos(Math.PI * p) * Math.PI * H * 0.17;
+        drawFish(x, y, Math.atan2(vy, vx), jump.size, jump.color, jump.dir < 0, 1);
+        if (Math.random() < 0.5) drops.push({ x, y, vx: (Math.random() - 0.5) * 30, vy: 20, life: 0.6, warm: jump.warm });
+    }
+
+    // ---------- weather and ambience ----------
+    function drawRain(e, dt) {
+        const target = e.weather === 'Stormy' ? 330 : (e.weather === 'Rainy' ? 170 : 0);
+        const want = Math.round(target * Math.max(0.5, W / 1000));
+        while (rain.length < want) rain.push({ x: Math.random() * (W + 100), y: Math.random() * H, vy: 650 + Math.random() * 300, end: HZ + Math.random() * (H - HZ), len: 10 + Math.random() * 12 });
+        if (rain.length > want) rain.length = want;
+        if (!rain.length) return;
+        const vx = e.weather === 'Stormy' ? -160 : -70;
+        ctx.strokeStyle = e.night ? 'rgba(170,190,220,0.3)' : 'rgba(210,225,245,0.4)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        rain.forEach(d => {
+            d.y += d.vy * dt;
+            d.x += vx * dt;
+            if (d.y > d.end) {
+                if (Math.random() < 0.25) addRipple(d.x, d.end, 8 + Math.random() * 8);
+                d.x = Math.random() * (W + 100);
+                d.y = -20;
+                d.end = HZ + Math.random() * (H - HZ);
+            }
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - vx * 0.02, d.y - d.len);
+        });
+        ctx.stroke();
+    }
+
+    function drawLightning(e, dt) {
+        if (e.weather === 'Stormy' && Math.random() < dt * 0.16) {
+            flash = 1;
+            boltLife = 0.2;
+            const pts = [];
+            let x = W * (0.15 + Math.random() * 0.7), y = 0;
+            while (y < HZ) {
+                pts.push([x, y]);
+                x += (Math.random() - 0.5) * 40;
+                y += 14 + Math.random() * 22;
+            }
+            pts.push([x, HZ]);
+            bolt = pts;
+        }
+        if (boltLife > 0 && bolt) {
+            boltLife -= dt;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(235,240,255,0.95)';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#bcd0ff';
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            bolt.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+            ctx.stroke();
+            ctx.restore();
+        }
+        if (flash > 0) {
+            ctx.fillStyle = `rgba(220,230,255,${flash * 0.35})`;
+            ctx.fillRect(0, 0, W, H);
+            flash -= dt * 2.6;
+        }
+    }
+
+    function drawVolcanoFx(e, dt) {
+        if (e.loc !== 'volcano' || !land || !land.cone) return;
+        const c = land.cone;
+        smokeT += dt;
+        if (smokeT > 0.12) {
+            smokeT = 0;
+            smoke.push({ x: c.cx + (Math.random() - 0.5) * c.cw, y: c.top, r: 6 + Math.random() * 4, vx: 10 + Math.random() * 8, vy: -16 - Math.random() * 8, life: 1 });
+        }
+        for (let i = smoke.length - 1; i >= 0; i--) {
+            const s = smoke[i];
+            s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 9; s.life -= dt * 0.18;
+            if (s.life <= 0) { smoke.splice(i, 1); continue; }
+            ctx.fillStyle = e.night ? `rgba(30,20,20,${s.life * 0.45})` : `rgba(70,55,50,${s.life * 0.4})`;
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+
+    function drawEmbers(e, dt) {
+        if (e.loc !== 'volcano') { embers.length = 0; return; }
+        while (embers.length < 45) embers.push({ x: Math.random() * W, y: HZ + Math.random() * (H - HZ), vy: -(20 + Math.random() * 40), vx: (Math.random() - 0.5) * 12, life: 0.5 + Math.random() * 0.5 });
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        embers.forEach(m => {
+            m.x += m.vx * dt; m.y += m.vy * dt; m.life -= dt * 0.35;
+            if (m.life <= 0 || m.y < 0) {
+                m.x = Math.random() * W; m.y = HZ + Math.random() * (H - HZ); m.life = 1;
+            }
+            ctx.fillStyle = `rgba(255,150,60,${m.life * 0.8})`;
+            ctx.beginPath(); ctx.arc(m.x, m.y, 1.4, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+    }
+
+    function drawFireflies(e) {
+        if (!e.night || e.loc === 'volcano' || e.loc === 'ocean' || e.weather === 'Rainy' || e.weather === 'Stormy') return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        flies.forEach(f => {
+            const a = Math.max(0, Math.sin(time * f.v * 3 + f.p)) * 0.85;
+            if (a < 0.05) return;
+            const x = (f.x + Math.sin(time * 0.2 + f.p) * 0.03) * W;
+            const y = (f.y + Math.cos(time * 0.3 + f.p) * 0.02) * H;
+            const g = ctx.createRadialGradient(x, y, 0, x, y, 6);
+            g.addColorStop(0, `rgba(220,255,140,${a})`);
+            g.addColorStop(1, 'rgba(220,255,140,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+    }
+
+    function drawFog(e) {
+        if (e.loc !== 'swamp' && e.weather !== 'Rainy' && e.weather !== 'Stormy') return;
+        const strength = e.loc === 'swamp' ? (e.night ? 0.22 : 0.32) : 0.12;
+        const g = ctx.createLinearGradient(0, HZ - H * 0.1, 0, HZ + H * 0.16);
+        const col = e.night ? '120,135,130' : '215,222,210';
+        g.addColorStop(0, `rgba(${col},0)`);
+        g.addColorStop(0.5, `rgba(${col},${strength})`);
+        g.addColorStop(1, `rgba(${col},0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, HZ - H * 0.1, W, H * 0.26);
+        for (let i = 0; i < 4; i++) {
+            const x = ((time * 0.012 * (i + 1) + i * 0.27) % 1.4 - 0.2) * W;
+            const y = HZ + (i - 1) * H * 0.04;
+            const rg = ctx.createRadialGradient(x, y, 0, x, y, W * 0.18);
+            rg.addColorStop(0, `rgba(${col},${strength * 0.6})`);
+            rg.addColorStop(1, `rgba(${col},0)`);
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.ellipse(x, y, W * 0.18, H * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+
+    function drawVignette() {
+        const g = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.max(W, H) * 0.78);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(1, 'rgba(0,0,0,0.5)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+    }
+
+    // ---------- follow the game's fishing state ----------
+    function caughtFish() {
+        const msg = document.getElementById('catchMessage');
+        if (!msg || msg.className.indexOf('catch-success') < 0) return null;
+        const strong = msg.querySelector('strong');
+        if (!strong || typeof fishDatabase === 'undefined') return null;
+        return fishDatabase.find(f => f.name === strong.textContent) || null;
+    }
+
+    function updatePhase(e, dt) {
+        const fsState = (typeof fishingState !== 'undefined') ? fishingState : null;
+        const fishing = !!(fsState && fsState.isFishing);
+        const bite = !!(fishing && fsState.timingInterval);
+        const warm = e.loc === 'volcano';
+
+        if (fishing && !prevFishing) {
+            const g = geo();
+            phase = 'casting';
+            castT = 0;
+            bob.sx = g.tip.x; bob.sy = g.tip.y;
+            bob.tx = W * (0.5 + Math.random() * 0.2);
+            bob.ty = HZ + (H - HZ) * (0.12 + Math.random() * 0.14);
+            bob.x = bob.sx; bob.y = bob.sy;
+        }
+        if (bite && !prevBite && phase !== 'casting') {
+            phase = 'bite';
+            splash(bob.x, bob.ty, 8, 0.6, warm);
+            addRipple(bob.x, bob.ty, 45, warm);
+        }
+        if (!fishing && prevFishing) {
+            const fish = caughtFish();
+            if (fish && phase !== 'casting') {
+                jump = {
+                    t: 0, dur: 1.05, x0: bob.x, y0: bob.ty, dir: -1, warm,
+                    color: RARITY_COLORS[fish.rarity] || '#a7b4bd',
+                    size: (RARITY_SIZE[fish.rarity] || 14) * Math.max(0.8, H / 600)
+                };
+                splash(bob.x, bob.ty, 18, 1, warm);
+            } else if (phase !== 'casting') {
+                splash(bob.x, bob.ty, 6, 0.4, warm);
+            }
+            addRipple(bob.x, bob.ty, 35, warm);
+            phase = 'idle';
+        }
+        prevFishing = fishing;
+        prevBite = bite;
+
+        if (phase === 'casting') {
+            castT += dt / 0.75;
+            const p = Math.min(1, castT);
+            const ease = 1 - Math.pow(1 - p, 2);
+            bob.x = lerp(bob.sx, bob.tx, ease);
+            bob.y = lerp(bob.sy, bob.ty, ease) - Math.sin(Math.PI * p) * H * 0.12;
+            if (p >= 1) {
+                phase = bite ? 'bite' : 'waiting';
+                splash(bob.tx, bob.ty, 10, 0.5, warm);
+                addRipple(bob.tx, bob.ty, 50, warm);
+            }
+        } else if (phase === 'waiting') {
+            bob.x = bob.tx + Math.sin(time * 0.7) * 1.5;
+            bob.y = bob.ty + Math.sin(time * 2.2) * 1.3;
+            if (Math.random() < dt * 0.6) addRipple(bob.x, bob.ty, 22, warm);
+        } else if (phase === 'bite') {
+            bob.x = bob.tx + Math.sin(time * 9) * 3;
+            bob.y = bob.ty + 3 + Math.abs(Math.sin(time * 16)) * 5;
+            biteRippleT += dt;
+            if (biteRippleT > 0.3) {
+                biteRippleT = 0;
+                addRipple(bob.x, bob.ty, 30, warm);
+                splash(bob.x, bob.ty, 2, 0.35, warm);
+            }
+        }
+    }
+
+    function updateChips(e) {
+        const key = e.night + e.weather;
+        if (key === lastEnvKey) return;
+        lastEnvKey = key;
+        const t = document.getElementById('timeIcon');
+        const w = document.getElementById('weatherIcon');
+        if (t) t.textContent = e.night ? '🌙' : '☀️';
+        if (w) w.textContent = WEATHER_ICON[e.weather] || '✨';
+    }
+
+    // ---------- main loop ----------
+    let last = performance.now();
+    function frame(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        time += dt;
+
+        if (W < 2 || H < 2) resize();
+        const e = env();
+        if (e.loc !== lastLoc) {
+            if (lastLoc !== null) fade = 1;
+            lastLoc = e.loc;
+            land = buildLand(e.loc);
+            smoke.length = 0;
+        }
+        updateChips(e);
+        const set = THEMES[e.loc];
+        const th = e.night ? set.night : set.day;
+        const cover = WEATHER_COVER[e.weather] || 0;
+        const L = (e.night ? 0.45 : 1) * (1 - cover * 0.3);
+
+        clouds.forEach(c => { c.x = (c.x + c.v * dt * (1 + cover)) % 1; });
+        updatePhase(e, dt);
+
+        drawSky(th, e, cover);
+        drawVolcanoFx(e, dt);
+        drawLand(land, th, e);
+        drawLighthouseBeam(land, e);
+        drawWater(th, e, cover);
+        drawShadows(e, dt);
+        drawRipples(dt);
+        drawEmbers(e, dt);
+        drawBobber(e);
+        drawJump(dt);
+        drawDrops(dt);
+        drawFog(e);
+        drawDock(e, L);
+        const tipNow = drawAngler(e, L);
+        drawLine(tipNow, e);
+        drawFireflies(e);
+        drawRain(e, dt);
+        drawLightning(e, dt);
+        drawVignette();
+
+        if (fade > 0) {
+            ctx.fillStyle = `rgba(3,8,12,${fade})`;
+            ctx.fillRect(0, 0, W, H);
+            fade -= dt * 1.1;
+        }
+        requestAnimationFrame(frame);
+    }
+
+    generateWorld();
+    resize();
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+    else window.addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+
+    // ---------- small UI hooks ----------
+    // Pop the caught fish emoji up over the scene
+    const fishIcon = document.getElementById('fishIcon');
+    if (fishIcon && window.MutationObserver) {
+        new MutationObserver(() => {
+            fishIcon.classList.toggle('show', fishIcon.textContent.trim() !== '🐟');
+        }).observe(fishIcon, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Space bar casts and reels
+    document.addEventListener('keydown', ev => {
+        if (ev.code !== 'Space' || ev.repeat) return;
+        const t = ev.target;
+        const tag = (t && t.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+        ev.preventDefault();
+        if (tag === 'BUTTON') t.blur();
+        const reel = document.getElementById('reelButton');
+        const cast = document.getElementById('fishButton');
+        const fsState = (typeof fishingState !== 'undefined') ? fishingState : null;
+        if (reel && reel.style.display !== 'none') window.reelIn();
+        else if (cast && !cast.disabled && cast.style.display !== 'none' && !(fsState && fsState.isFishing)) window.goFishing();
+    });
+})();
 </script>
 
 <!-- FIREBASE + LEADERBOARD + CHAT SCRIPT -->
@@ -1654,7 +2575,9 @@
         orderByChild,
         limitToLast,
         get,
-        push
+        push,
+        onDisconnect,
+        serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
     import {
         getAuth,
@@ -1676,173 +2599,271 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
+    const esc = window.escapeHTML;
 
-    // Username for leaderboard + chat
-    let username = localStorage.getItem('fishingRPG_username');
+    const CHAT_MAX_LEN = 200;
+    const CHAT_HISTORY = 50;
+    const CHAT_COOLDOWN_MS = 1500;
+    const CLOUD_SAVE_INTERVAL_MS = 10000;
+
+    let currentUser = null;
+    let cloudReady = false;
+    let presenceStarted = false;
+
+    // ---------- Username ----------
+    function cleanName(name) {
+        return String(name || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 16);
+    }
+
+    let username = cleanName(localStorage.getItem('fishingRPG_username'));
     if (!username) {
-        username = prompt("Enter your username for the global leaderboard:") || "";
-        username = username.trim();
-        if (!username) {
-            username = "Player" + Math.floor(Math.random() * 100000);
-        }
-        if (username.length > 16) username = username.slice(0, 16);
+        username = cleanName(prompt("Enter your username for the global leaderboard and chat:"));
+        if (!username) username = "Player" + Math.floor(Math.random() * 100000);
         localStorage.setItem('fishingRPG_username', username);
     }
     window.fishingUsername = username;
 
+    function updateNameLabel() {
+        const el = document.getElementById('chatNameLabel');
+        if (el) el.textContent = username;
+    }
+    updateNameLabel();
+
+    window.changeUsername = function () {
+        const next = cleanName(prompt("Choose a new username (max 16 characters):", username));
+        if (!next || next === username) return;
+        username = next;
+        window.fishingUsername = next;
+        localStorage.setItem('fishingRPG_username', next);
+        updateNameLabel();
+        lastLeaderboardPayload = '';
+        syncLeaderboardNow();
+        updatePresence();
+    };
+
     // ---------- Cloud Save ----------
     function syncCloudSave() {
         const gs = window.gameState;
-        const user = auth.currentUser;
-        if (!user || !gs) return;
-        const saveRef = ref(db, "saves/" + user.uid);
-        set(saveRef, gs).catch(err => console.error("Error syncing cloud save:", err));
+        // Never upload before the cloud copy has been checked, or a fresh browser could wipe it
+        if (!currentUser || !cloudReady || !gs) return;
+        set(ref(db, "saves/" + currentUser.uid), JSON.parse(JSON.stringify(gs)))
+            .catch(err => console.error("Error syncing cloud save:", err));
+    }
+
+    let cloudTimer = null;
+    function scheduleCloudSave() {
+        if (cloudTimer) return; // at most one upload every few seconds
+        cloudTimer = setTimeout(() => {
+            cloudTimer = null;
+            syncCloudSave();
+        }, CLOUD_SAVE_INTERVAL_MS);
     }
     window.syncCloudSave = syncCloudSave;
+    window.scheduleCloudSave = scheduleCloudSave;
 
-    function applyCloudSave(data) {
-        if (!data) return;
-        const defaults = {
-            level: 1,
-            xp: 0,
-            xpToNext: 100,
-            energy: 100,
-            maxEnergy: 100,
-            gold: 50,
-            totalFish: 0,
-            inventory: {},
-            equipment: {
-                rod: { name: 'Basic Rod', catchBonus: 0, energyCost: 10 },
-                bait: { name: 'No Bait', catchBonus: 0 }
-            },
-            ownedEquipment: { rods: [], baits: [] },
-            environment: { timeOfDay: 'Day', weather: 'Clear' },
-            currentLocationId: 'lake',
-            fishStats: {},
-            casts: 0
-        };
-        const gs = Object.assign({}, defaults, data);
-        window.gameState = gs;
-        if (window.renderEquipment) window.renderEquipment();
-        if (window.renderShop) window.renderShop();
-        if (window.renderSell) window.renderSell();
-        if (window.renderLocations) window.renderLocations();
-        if (window.renderEncyclopedia) window.renderEncyclopedia();
-        if (window.updateUI) window.updateUI();
-        if (window.saveGame) window.saveGame();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            syncCloudSave();
+            syncLeaderboardNow();
+        }
+    });
+
+    function progressOf(s) {
+        return [Number(s.level) || 0, Number(s.totalFish) || 0, Number(s.xp) || 0];
     }
 
-    onAuthStateChanged(auth, async (user) => {
-        if (!user) {
-            signInAnonymously(auth).catch(err => console.error("Anon auth error:", err));
-            return;
+    function cloudIsBetter(cloud, local) {
+        if (cloud.lastSaved && local.lastSaved) return cloud.lastSaved > local.lastSaved;
+        // Saves from the old version have no timestamp: keep whichever has more progress
+        const a = progressOf(cloud), b = progressOf(local);
+        for (let i = 0; i < a.length; i++) {
+            if (a[i] !== b[i]) return a[i] > b[i];
         }
-        window.fishingUserId = user.uid;
-        const saveRef = ref(db, "saves/" + user.uid);
-        try {
-            const snap = await get(saveRef);
-            if (snap.exists()) {
-                applyCloudSave(snap.val());
-            } else {
-                if (window.gameState) syncCloudSave();
-            }
-        } catch (err) {
-            console.error("Error loading cloud save:", err);
-        }
-    });
-
-    signInAnonymously(auth).catch(err => {
-        console.error("Anon sign-in failed:", err);
-    });
+        return false;
+    }
 
     // ---------- Leaderboard ----------
+    let lastLeaderboardPayload = '';
     function syncLeaderboardNow() {
         const gs = window.gameState;
-        if (!gs) return;
-        const biggest = (window.getBiggestCatchKg && window.getBiggestCatchKg()) || 0;
-        let safeName = username.replace(/[^a-zA-Z0-9_-]/g, "_");
-        if (!safeName) safeName = "player";
-        const userRef = ref(db, "leaderboard/" + safeName);
-        set(userRef, {
+        if (!currentUser || !gs) return;
+        const entry = {
+            uid: currentUser.uid,
             username: username,
             level: gs.level || 1,
             totalFish: gs.totalFish || 0,
-            gold: gs.gold || 0,
-            biggestCatchKg: biggest || 0,
-            updatedAt: Date.now()
-        }).catch(err => console.error("Error syncing leaderboard:", err));
+            gold: Math.floor(gs.gold || 0),
+            biggestCatchKg: (window.getBiggestCatchKg && window.getBiggestCatchKg()) || 0
+        };
+        const payload = JSON.stringify(entry);
+        if (payload === lastLeaderboardPayload) return; // nothing changed, skip the write
+        lastLeaderboardPayload = payload;
+        set(ref(db, "leaderboard/" + currentUser.uid), Object.assign({}, entry, { updatedAt: Date.now() }))
+            .catch(err => {
+                lastLeaderboardPayload = '';
+                console.error("Error syncing leaderboard:", err);
+            });
     }
 
-    let syncTimeout = null;
+    let lbTimer = null;
     function scheduleLeaderboardSync() {
-        if (syncTimeout) clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(syncLeaderboardNow, 2000);
+        if (lbTimer) clearTimeout(lbTimer);
+        lbTimer = setTimeout(syncLeaderboardNow, 2000);
     }
     window.scheduleLeaderboardSync = scheduleLeaderboardSync;
 
-    const lbRef = ref(db, "leaderboard");
-    const lbQuery = query(lbRef, orderByChild("level"), limitToLast(100));
+    function showLeaderboardError(text) {
+        const container = document.getElementById('leaderboardContent');
+        if (container) container.innerHTML = '<p style="color:#999;text-align:center;padding:15px;">' + esc(text) + '</p>';
+    }
+
+    const lbQuery = query(ref(db, "leaderboard"), orderByChild("level"), limitToLast(100));
     onValue(lbQuery, snapshot => {
-        const val = snapshot.val() || {};
-        const players = Object.values(val);
-        players.sort((a, b) => {
+        window.onlineConnected = true;
+        const players = [];
+        snapshot.forEach(child => {
+            const p = child.val();
+            if (p && typeof p === 'object') players.push(p);
+        });
+        // Hide entries from the old version (keyed by name) once that player has a new entry
+        const namesWithUid = new Set(players.filter(p => p.uid).map(p => p.username));
+        const list = players.filter(p => p.uid || !namesWithUid.has(p.username));
+        list.sort((a, b) => {
             const la = a.level || 0, lbv = b.level || 0;
             if (lbv !== la) return lbv - la;
             const fa = a.totalFish || 0, fb = b.totalFish || 0;
             if (fb !== fa) return fb - fa;
-            const ba = a.biggestCatchKg || 0, bb = b.biggestCatchKg || 0;
-            return bb - ba;
+            return (b.biggestCatchKg || 0) - (a.biggestCatchKg || 0);
         });
-        if (window.setLeaderboardData) window.setLeaderboardData(players);
+        if (window.setLeaderboardData) window.setLeaderboardData(list);
+    }, err => {
+        console.error("Leaderboard error:", err);
+        showLeaderboardError("Leaderboard unavailable: " + err.message);
     });
 
     // ---------- Global Chat ----------
     const chatRef = ref(db, "chat");
+    const chatQuery = query(chatRef, orderByChild("time"), limitToLast(CHAT_HISTORY));
 
-    onValue(chatRef, snapshot => {
+    onValue(chatQuery, snapshot => {
         const box = document.getElementById("chatMessages");
         if (!box) return;
-
-        const data = snapshot.val();
-        if (!data) {
-            box.innerHTML = '<p style="color:#999;text-align:center;">No messages yet...</p>';
+        const msgs = [];
+        snapshot.forEach(child => {
+            const m = child.val();
+            if (m && typeof m === 'object') msgs.push(m);
+        });
+        if (msgs.length === 0) {
+            box.innerHTML = '<p style="color:#999;text-align:center;">No messages yet... say hi!</p>';
             return;
         }
-
-        const keys = Object.keys(data).sort((a, b) => (data[a].time || 0) - (data[b].time || 0));
-        let html = "";
-        keys.forEach(k => {
-            const m = data[k];
-            const t = new Date(m.time || 0).toLocaleTimeString();
-            html += `
+        msgs.sort((a, b) => (a.time || 0) - (b.time || 0));
+        box.innerHTML = msgs.map(m => {
+            const t = new Date(m.time || 0).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const mine = currentUser && m.uid === currentUser.uid;
+            return `
                 <div style="margin-bottom:6px;">
-                    <strong style="color:#2193b0;">${m.user || "Player"}</strong>
-                    <span style="font-size:0.8em;color:#666;">${t}</span><br>
-                    <span>${m.text || ""}</span>
-                </div>
-            `;
-        });
-        box.innerHTML = html;
+                    <strong style="color:${mine ? '#28a745' : '#2193b0'};">${esc(m.user || "Player")}</strong>
+                    <span style="font-size:0.8em;color:#666;">${esc(t)}</span><br>
+                    <span style="overflow-wrap:anywhere;">${esc(m.text || "")}</span>
+                </div>`;
+        }).join('');
         box.scrollTop = box.scrollHeight;
+    }, err => {
+        console.error("Chat error:", err);
+        const box = document.getElementById("chatMessages");
+        if (box) box.innerHTML = '<p style="color:#999;text-align:center;">Chat unavailable: ' + esc(err.message) + '</p>';
     });
 
+    let lastChatSent = 0;
     window.sendChatMessage = function () {
         const input = document.getElementById("chatInput");
         if (!input) return;
-        const text = input.value.trim();
+        const text = input.value.replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX_LEN);
         if (!text) return;
-
+        if (!currentUser) {
+            window.showMessage('Still connecting to chat, try again in a moment.', 'fail');
+            return;
+        }
+        if (Date.now() - lastChatSent < CHAT_COOLDOWN_MS) {
+            window.showMessage('Slow down a little!', 'fail');
+            return;
+        }
+        lastChatSent = Date.now();
         push(chatRef, {
+            uid: currentUser.uid,
             user: username,
             text: text,
             time: Date.now()
+        }).then(() => {
+            input.value = "";
+        }).catch(err => {
+            console.error("Chat send error:", err);
+            window.showMessage('Message failed to send: ' + err.message, 'fail');
         });
-
-        input.value = "";
     };
 
-    // Initial UI refresh once everything is set up
-    if (window.updateUI) window.updateUI();
+    // ---------- Players Online ----------
+    let presenceRef = null;
+    function updatePresence() {
+        if (!presenceRef) return;
+        set(presenceRef, { username: username, since: serverTimestamp() })
+            .catch(err => console.error("Presence error:", err));
+    }
+
+    function startPresence(user) {
+        if (presenceStarted) return;
+        presenceStarted = true;
+        presenceRef = ref(db, "presence/" + user.uid);
+        onValue(ref(db, ".info/connected"), snap => {
+            if (snap.val() === true) {
+                onDisconnect(presenceRef).remove()
+                    .then(updatePresence)
+                    .catch(err => console.error("Presence error:", err));
+            } else {
+                window.setOnlineStatus('Reconnecting...');
+            }
+        });
+        onValue(ref(db, "presence"), snap => {
+            window.setOnlineStatus(String(snap.size));
+        }, err => {
+            console.error("Presence list error:", err);
+            window.setOnlineStatus('?');
+        });
+    }
+
+    // ---------- Sign in ----------
+    onAuthStateChanged(auth, async (user) => {
+        if (!user) return;
+        currentUser = user;
+        window.fishingUserId = user.uid;
+        await window.gameReady;
+        try {
+            const snap = await get(ref(db, "saves/" + user.uid));
+            if (snap.exists()) {
+                const cloud = snap.val();
+                if (cloud && cloudIsBetter(cloud, window.gameState || {})) {
+                    window.applyGameState(cloud);
+                    window.showMessage('Loaded your cloud save!', 'success');
+                }
+            }
+        } catch (err) {
+            console.error("Error loading cloud save:", err);
+        }
+        cloudReady = true;
+        syncCloudSave();
+        lastLeaderboardPayload = '';
+        syncLeaderboardNow();
+        startPresence(user);
+    });
+
+    auth.authStateReady().then(() => {
+        if (!auth.currentUser) return signInAnonymously(auth);
+    }).catch(err => {
+        console.error("Anonymous sign-in failed:", err);
+        window.setOnlineStatus('Offline');
+        showLeaderboardError("Could not sign in to the online server: " + err.message);
+    });
 </script>
 </body>
 </html>
